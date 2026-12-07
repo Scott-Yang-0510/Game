@@ -6,4 +6,4 @@ A logic-gate circuit puzzle for mobile and desktop. Flip inputs and inline switc
 - Guided tutorial covering AND, OR, NOT, NAND, NOR, XOR, XNOR, switches and locks
 - Customisable plasma colour, including animated special palettes
 
-Play: https://scott-yang-0510.github.io/game/
+Play: https://scott-yang-0510.github.io/Game/
