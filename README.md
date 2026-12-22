@@ -7,3 +7,11 @@ A logic-gate circuit puzzle for mobile and desktop. Flip inputs and inline switc
 - Customisable plasma colour, including animated special palettes
 
 Play: https://scott-yang-0510.github.io/Game/
+
+---
+
+# 菜市仔浪人 Market Ronin
+
+A 3D souls-like action game set in a Taiwanese traditional market (three.js). Four stages with story cutscenes, four weapons, counters, charged heavy attacks and a three-form final boss.
+
+Play: https://scott-yang-0510.github.io/Game/market-ronin/
