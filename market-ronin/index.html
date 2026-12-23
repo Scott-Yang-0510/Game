@@ -1648,7 +1648,7 @@ function counterOK(src,red){
 function dieP(){const p=P;p.hp=0;p.dead=true;p.state='dead';p.deadT=0;G.slowT=.8;banner('力盡','',1800);G.deaths++}
 
 /* ================= ENEMIES ================= */
-function spawn(key,x,y){const d=DEF[key];const m=d.boss?1:[1,1.25,1.5][G.stage];const md=MODELS[key]();const fxg=new THREE.Group();md.root.remove(md.body);fxg.add(md.body);md.root.add(fxg);md.fx=fxg;scene.add(md.root);
+function spawn(key,x,y){const d=DEF[key];const m=d.boss?1:[1,1.25,1.5][G.stage];const md=MODELS[key]();if(d.msc)md.root.scale.setScalar(d.msc);const fxg=new THREE.Group();md.root.remove(md.body);fxg.add(md.body);md.root.add(fxg);md.fx=fxg;scene.add(md.root);
  const sh=new THREE.Mesh(CIRG,new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.28,depthWrite:false}));sh.scale.setScalar(d.r*S*1.1);scene.add(sh);
  const e={key,d,m:md,sh,x,y,z:0,r:d.r,hp:d.hp*m,maxhp:d.hp*m,ki:d.ki,maxki:d.ki,ang:PI/2,state:'idle',t:0,cd:rand(.8,1.6),atk:null,stag:0,flash:0,vx:0,vy:0,rep:0,wm:1,anim:Math.random()*9,enr:false,kiIdle:0,dead:false,say:'',sayT:0,last:null,tgt:null,dv:null,hitDone:false,tick:0,tg:null,px:x,py:y};E.push(e);return e}
 function pickAtk(e,dd){const list=e.d.atks.concat(e.enr&&e.d.atks2?e.d.atks2:[]);let c=list.filter(a=>dd>=a.rng[0]&&dd<=a.rng[1]&&!(a.k==='twerk'&&((e.twerks||0)>=2||e.buffT>0))&&!(a.k==='tankrain'&&e.ultCD>0));if(c.length>1)c=c.filter(a=>a!==e.last);if(!c.length)return null;let tw=0;for(const a of c)tw+=a.w;let r=Math.random()*tw;for(const a of c){r-=a.w;if(r<=0)return a}return c[0]}
@@ -2068,7 +2068,7 @@ function animCorpse(c,dt){c.t+=dt;const e=c.e,m=e.m,T=e.d.boss?2.1:1.2,fx=m.fx||
 /* boss tuning: stages 1-3 hp x1.3, move x1.5, attack speed x1.2; final boss hp x2, everything x1.5 */
 (function(){const sc=(d,hp,mv,as,all)=>{d.hp=Math.round(d.hp*hp);d.speed*=mv;d.cd=d.cd.map(v=>v/as);for(const L of[d.atks,d.atks2])if(L)for(const a of L){if(a.k==='twerk')continue;a.wind/=as;a.rec/=as;if(all&&a.k==='dash'){a.dspd*=all;a.act/=all}if(all&&a.pspd)a.pspd*=1.25}};
  for(const k of['lvbag','slipper','speaker'])sc(DEF[k],1.3,1.5,1.2,0);for(const k of['truck','truck2','uncleB'])sc(DEF[k],1.7,1.5,1.5,1.5);
- for(const k of['lvbag','slipper','speaker','truck','truck2','uncleB'])sc(DEF[k],1.1,1,.9,0);for(const k of['lvbag','slipper','speaker','truck','truck2','uncleB'])for(const t of DEF[k].atks)if(t.k==='dash'){t.dspd*=.85;t.act/=.85;t.dmg*=1.05};
+ for(const k of['lvbag','slipper','speaker','truck','truck2','uncleB'])sc(DEF[k],1.1,1,.9,0);{const one={chicken:'dash',bag:'proj',bowl:'swipe'};for(const k in one){const d=DEF[k];d.speed*=1.5;d.r*=1.5;d.h*=1.5;d.pref*=1.5;d.msc=1.5;d.atks=d.atks.filter(t=>t.k===one[k]);for(const t of d.atks){t.w=1;if(t.k==='swipe'){t.range*=1.4;t.rng=[0,t.rng[1]*1.5]}if(t.k==='dash')t.rng=[0,t.rng[1]*1.3];if(t.k==='proj')t.rng=[250,900]}}}for(const k of['lvbag','slipper','speaker','truck','truck2','uncleB'])for(const t of DEF[k].atks)if(t.k==='dash'){t.dspd*=.85;t.act/=.85;t.dmg*=1.05};
  sc(DEF.slipper,1.1,1,1,0);for(const k of['truck','truck2','uncleB'])sc(DEF[k],1.1,1,1,0);sc(DEF.speaker,1.2,1,1,0);for(const k of['truck','truck2','uncleB'])sc(DEF[k],1.2,1,1,0)})();
 /* ================= BOSS 4: 阿伯 & 絕命發財車 ================= */
 function texTank(){return ctex(256,256,(g,w,h)=>{g.fillStyle='#f1eee4';g.fillRect(0,0,w,h);grain(g,w,h,10);for(let y=0;y<h;y+=3){g.fillStyle='rgba(0,0,0,.025)';g.fillRect(0,y,w,1)}blots(g,w,h,7,'rgba(214,184,90,.35)',14,40);blots(g,w,h,3,'rgba(150,120,60,.25)',8,18)})}
@@ -2309,11 +2309,11 @@ function tdropTex(it){const key='T:'+it.k;if(ITEX[key])return ITEX[key];const tc
  g.save();g.translate(c,c+2);g.scale(.8,.8);g.translate(-64,-64);drawFood(g,it.name);g.restore()});return ITEX[key]}
 function rollDrops(e){const B=!!e.d.boss,FOODP=ITEMS.filter(i=>i.k!=='perm');
  const pickT=t=>{const L=TDROP.filter(d=>d.t===t);return L[Math.floor(Math.random()*L.length)]};
- const noL=()=>Math.random()*90<15?'E':'R';
+ const noL=()=>Math.random()*90<15?'E':'R',mobT=()=>Math.random()<.1?'E':'R';
  const pickF=()=>{let r=Math.random()*FOODP.reduce((a,i)=>a+i.p,0);for(const i of FOODP){r-=i.p;if(r<=0)return i}return FOODP[0]};
  const out=[];
  if(B){out.push(pickT(noL()));out.push(pickT(rollTier()));const ex=(Math.random()<.5?1:0)+(Math.random()<.2?1:0);for(let i=0;i<ex;i++)out.push(Math.random()<.5?pickF():pickT(rollTier()));if(out.length<4&&Math.random()<.04)out.push(ITEMS.find(i=>i.k==='perm'))}
- else{const n=Math.random()<.25?2:1;for(let i=0;i<n;i++)out.push(Math.random()<.65?pickF():pickT(noL()))}
+ else{const n=Math.random()<.25?2:1;for(let i=0;i<n;i++)out.push(Math.random()<.65?pickF():pickT(mobT()))}
  for(const it of out){const a=rand(0,TAU),d=B?rand(e.r+50,e.r+170):rand(10,e.r+50);spawnItem(it,clamp(e.x+Math.cos(a)*d,AX0+40,AX1-40),clamp(e.y+Math.sin(a)*d,AY0+40,AY1-40))}}
 function spawnItem(it,x,y){const m=buildFood3D(it.fx?it.name:it.k);m.scale.setScalar(it.k==='perm'||(it.fx&&it.t==='L')?1.35:it.fx&&it.t==='E'?1.2:1.05);scene.add(m);
  const pc=it.fx?TIER[it.t].c:it.k==='perm'?'#ffd23f':it.k==='hp300'||it.k==='hp50'?'#7dff8a':it.col,str=it.fx?(it.t==='L'?1.3:it.t==='E'?1:.75):it.k==='perm'?1.3:.55;
@@ -2403,7 +2403,7 @@ let PMODEL=null,titleBoss=null;
 function clearEntities(){ultClear();G.camZ=1;for(const e of E){clearTg(e);removeEnemyModel(e)}for(const c of CORPSE)removeEnemyModel(c.e);CORPSE=[];PR.forEach(killProj);HZ.forEach(killHz);E=[];PR=[];HZ=[];for(const f of FX){fxRoot.remove(f.m);f.m.material.dispose();if(f.own)f.own.dispose()}FX=[];NUM=[];PARTS.length=0;if(PMODEL)scene.remove(PMODEL.root);P=null;if(titleBoss){scene.remove(titleBoss.root);titleBoss=null}}
 function startStage(i){{const gb=document.querySelector('[data-a="guard"]');if(gb)gb.textContent=G.weapon==='spear'?'氣刃':'防'}
  clearEntities();
- G.stage=i;G.scene='play';G.paused=false;G.boss=null;P=newPlayer();{const c=G.carry;if(c&&c.stage===i){P.hp=Math.max(1,Math.min(P.maxhp,Math.round(c.hp)));P.heals=c.heals;P.burst=c.burst;P.sg=c.sg;P.sl=c.sl;P.buff=c.buff}}
+ G.stage=i;G.scene='play';G.paused=false;G.boss=null;P=newPlayer();{const c=G.carry;if(c&&c.stage===i){P.hp=Math.max(1,Math.min(P.maxhp,Math.round(c.hp)));P.burst=c.burst;P.sg=c.sg;P.sl=c.sl;P.buff=c.buff}}
  const th=STAGES[i].th??i;if(curTheme!==th)buildWorld(th);if(th===2)GRADE.uniforms.uTint.value.set(...(i===3?[1.12,.9,.9]:[1.02,.96,1.06]));G.seen=G.seen||{};
  if(!PMODEL)PMODEL=buildPlayer();attachWeapon(PMODEL,G.weapon);P.mdl=PMODEL;scene.add(PMODEL.root);PMODEL.body.rotation.set(0,0,0);PMODEL.body.position.set(0,.95,0);PMODEL.ps=null;
  G.phase='story';show(null);$('bossHud').classList.remove('on');clearPicks();removeDoor();
@@ -2511,7 +2511,7 @@ function upRound(n){$('upT').textContent=n===1?STAGES[G.stage].name.split('・')
  for(const u of hand){const T=TIER[u.t],b=document.createElement('button');b.className='card f up'+u.t;b.style.setProperty('--tc',T.c);b.innerHTML='<div class="aw"></div><div class="tier"></div><div class="food"></div><h3></h3><p></p>';b.querySelector('.tier').textContent=T.n;{const fd=b.querySelector('.food');fd.className='food3';const cv=document.createElement('canvas');cv.width=cv.height=192;fd.appendChild(cv);c3.push([u.n,cv])}b.querySelector('h3').textContent=u.n;b.querySelector('p').textContent=u.d;
   b.onclick=()=>{u.f();(G.picks=G.picks||[]).push(u.n);sfx(u.t==='L'?'chg3':u.t==='E'?'chg2':'chg1');if(n===1)upRound(2);else startStage(G.stage+1)};box.append(b)}
  show('upgrade');card3Set(c3)}
-function showDead(){G.scene='dead';document.body.classList.remove('playing');if(document.pointerLockElement)document.exitPointerLock();const tips=['被紅色「爆」字打到很痛，試試按「反擊」','震波和圓圈攻擊，閃避的無敵時間可以穿過去','氣力見底會喘氣，記得在藍光時按「殘心」','王身上閃白光時按住防禦，抓準時機就是完美防禦','打空王的黃色氣力條，出現破綻就是輸出時間'];$('deadTip').textContent='提示：'+tips[Math.floor(Math.random()*tips.length)];show('dead')}
+function showDead(){G.scene='dead';G.carry=null;G.tb=[];G.bAtk=0;G.bSpd=0;G.bCrit=0;document.body.classList.remove('playing');if(document.pointerLockElement)document.exitPointerLock();const tips=['被紅色「爆」字打到很痛，試試按「反擊」','震波和圓圈攻擊，閃避的無敵時間可以穿過去','氣力見底會喘氣，記得在藍光時按「殘心」','王身上閃白光時按住防禦，抓準時機就是完美防禦','打空王的黃色氣力條，出現破綻就是輸出時間'];$('deadTip').textContent='提示：'+tips[Math.floor(Math.random()*tips.length)];show('dead')}
 function showEnd(){G.scene='end';const m=Math.floor(G.play/60),s=Math.floor(G.play%60);$('endT').textContent='你是菜市場之王';$('endS').textContent=`使用武器：${WEAP[G.weapon].name}（${WEAP[G.weapon].type}）｜通關時間 ${m} 分 ${s} 秒｜倒下 ${G.deaths} 次。市場之王和阿伯的發財車都被打回原形，阿伯答應以後東西會好好收……阿婆的豆腐攤明天可以照常開了。`;show('end')}
 function togglePause(){if(G.scene!=='play')return;G.paused=!G.paused;show(G.paused?'pause':null);if(G.paused&&document.pointerLockElement)document.exitPointerLock()}
 const TBX=1050,TBY=-60;let TH=null;
