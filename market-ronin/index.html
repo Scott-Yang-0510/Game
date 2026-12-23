@@ -45,6 +45,7 @@ body.playing #hud,body.playing #bossHud.on{display:block}
 #bossHud{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + var(--sb));width:min(560px,46vw);display:none;text-align:center;filter:drop-shadow(0 2px 3px rgba(0,0,0,.8));pointer-events:none}
 .bn{font-weight:900;font-size:clamp(13px,4vh,18px);line-height:1.2}
 .bn small{display:block;font-size:.7em;font-weight:500;color:#ffd9b0}
+#sgBar{height:11px}#sgBar i{background:#e8e8e8}#sgBar em{position:absolute;left:4px;top:-2px;font:900 9px 'Noto Sans TC',sans-serif;color:#fff;text-shadow:0 0 3px #000,0 0 2px #000}#sgBar.full{box-shadow:0 0 8px currentColor}
 #bossHud .bar{height:clamp(9px,3vh,13px)}
 #bhpD{background:#fff6e0}
 #bhpF{background:linear-gradient(#ff5050,#a10f14)}
@@ -183,6 +184,7 @@ body.cut #joyZone,body.cut #btns,body.cut #topBtns,body.cut #keys{display:none!i
   <div class="who"><b id="hWeap">釣魚竿</b></div>
   <div class="bar hp"><i id="hpF"></i><em id="hpT"></em></div>
   <div class="bar ki" id="kiBar"><i id="kiR"></i><i id="kiF"></i></div>
+  <div class="bar sg" id="sgBar" style="display:none"><i id="sgF"></i><em id="sgT"></em></div>
   <div class="bar bu"><i id="buF"></i></div>
   <div class="row"><span><img id="healIco" alt="">×<b id="heals">3</b> <small id="healK" style="opacity:.75"></small></span><span id="buffT"></span></div>
 </div>
@@ -482,16 +484,16 @@ const STAGES=[
 ];
 const STANCE=[{n:'上段',dmg:1.25,ki:1.2,tm:1.1,dk:1.2,gk:1,c:'#d7262b'},{n:'中段',dmg:1,ki:1,tm:1,dk:1,gk:.55,c:'#2a5bd7'},{n:'下段',dmg:.8,ki:.7,tm:.86,dk:.6,gk:1,c:'#2f8a4a'}];
 const WEAP={
- spear:{name:'釣魚竿',type:'長槍',ult:'大物上鉤',desc:'攻擊距離最遠。出手快的連續突刺，重攻擊「甩竿」可打到三公尺外。',
+ spear:{name:'釣魚竿',type:'長槍',ult:'大物上鉤',desc:'攻擊距離最遠。沒有防禦，改用「氣刃斬」：打中敵人累積氣刃，滿了按氣刃斬三連砍，第三段打中升階（橘→綠→紅，傷害+5/10/15%），武技會用掉階級變成 1.5／2／3 倍。反擊傷害 2 倍。',
   light:[{dmg:24,ki:9,kd:10,range:240,arc:.7,dur:.4,hits:[.13],cancel:.24,lunge:240,mv:'L1'},{dmg:24,ki:9,kd:10,range:240,arc:.7,dur:.4,hits:[.13],cancel:.24,lunge:240,mv:'L2'},{dmg:20,ki:13,kd:14,range:255,arc:.9,dur:.55,hits:[.16,.27],cancel:.38,lunge:260,mv:'L3'}],
   heavy:{dmg:78,ki:22,kd:34,range:310,arc:1.1,dur:.75,hits:[.34],cancel:.52,lunge:60,mv:'H',whip:1}},
- dual:{name:'西瓜刀',type:'雙刀',ult:'切西瓜亂舞',desc:'出手最快、輸出最高，但距離最短。閃避又遠又省氣。',dodge:{spd:1150,dur:.32,k:.7},
+ dual:{name:'西瓜刀',type:'雙刀',ult:'切西瓜亂舞',desc:'出手最快、閃避又遠又省氣。反擊成功不出招，改成進入「鬼人化」5 秒：傷害 1.5 倍、爆擊率+15%（爆擊 2 倍），重攻擊變成往前亂刀 8 連斬。',dodge:{spd:1725,dur:.32,k:.56},
   light:[{dmg:13,ki:6,kd:6,range:145,arc:1.8,dur:.3,hits:[.09,.17],cancel:.2,lunge:260,mv:'L1'},{dmg:13,ki:6,kd:6,range:145,arc:1.8,dur:.3,hits:[.09,.17],cancel:.2,lunge:260,mv:'L2'},{dmg:13,ki:6,kd:6,range:145,arc:1.8,dur:.3,hits:[.09,.17],cancel:.2,lunge:260,mv:'L3'},{dmg:17,ki:8,kd:9,range:155,arc:2,dur:.42,hits:[.1,.18,.26],cancel:.32,lunge:280,mv:'L4'}],
   heavy:{dmg:21,ki:20,kd:11,range:175,arc:7,dur:.7,hits:[.2,.33,.46],cancel:.55,lunge:150,mv:'H'}},
- fruit:{name:'水果',type:'射擊',ult:'榴槤流星雨',desc:'左手提菜籃、右手抓芭樂猛丟，重攻擊是會爆炸的鳳梨。安全但輸出較低。',
+ fruit:{name:'水果',type:'射擊',ult:'榴槤流星雨',desc:'左手提菜籃、右手抓芭樂猛丟，可以邊走邊射；重攻擊是會爆炸的鳳梨。反擊成功不出招，改成移動速度 2 倍 3 秒。',
   light:[{k:'proj',dmg:15,ki:7,kd:5,dur:.28,hits:[.1],cancel:.17,sp:'guava',psp:1400,mv:'L1'},{k:'proj',dmg:15,ki:7,kd:5,dur:.28,hits:[.1],cancel:.17,sp:'guava',psp:1400,mv:'L2'},{k:'proj',dmg:20,ki:8,kd:7,dur:.34,hits:[.12],cancel:.22,sp:'guava',psp:1500,mv:'L3'}],
   heavy:{k:'lob',dmg:60,ki:22,kd:26,dur:.6,hits:[.26],cancel:.42,aoe:150,sp:'pine',mv:'H'}},
- hammer:{name:'秤砣',type:'大槌',ult:'秤砣壓千斤',desc:'古早桿秤綁上鐵秤砣。很慢很重、削氣力最多，重攻擊蓄力時有霸體。',
+ hammer:{name:'秤砣',type:'大槌',ult:'秤砣壓千斤',desc:'古早桿秤綁上鐵秤砣。出手很慢很重、削氣力最多，重攻擊蓄力時有霸體。',
   light:[{dmg:52,ki:15,kd:26,range:200,arc:2.4,dur:.66,hits:[.33],cancel:.48,lunge:140,mv:'L1'},{dmg:58,ki:16,kd:28,range:200,arc:2.4,dur:.7,hits:[.34],cancel:.5,lunge:140,mv:'L2'}],
   heavy:{k:'slam',dmg:120,ki:30,kd:64,range:190,dur:1.05,hits:[.58],cancel:.78,lunge:60,mv:'H',armor:1}},
 };
@@ -641,7 +643,7 @@ $('healIco').src=HEALICO;$('healB').style.backgroundImage=`url(${HEALICO})`;
 /* ================= INPUT ================= */
 const keys={},act={};let touchGuard=false;const joy={x:0,y:0,id:null,ox:0,oy:0};
 const BIND0={up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD',light:'KeyJ',heavy:'KeyK',dodge:'Space',guard:'ShiftLeft',counter:'KeyR',pulse:'KeyE',skill:'KeyU',heal:'KeyF',lock:'Tab'};
-const BINDN={up:'前進',down:'後退',left:'左移',right:'右移',light:'輕攻擊',heavy:'重攻擊',dodge:'閃避',guard:'防禦（按住）',counter:'反擊',pulse:'殘心',skill:'武技',heal:'補血（滷肉飯）',lock:'鎖定／解除'};
+const BINDN={up:'前進',down:'後退',left:'左移',right:'右移',light:'輕攻擊',heavy:'重攻擊',dodge:'閃避',guard:'防禦（按住）／長槍：氣刃斬',counter:'反擊',pulse:'殘心',skill:'武技',heal:'補血（滷肉飯）',lock:'鎖定／解除'};
 const SET0={speed:.75,sens:1,inv:0,vol:.8,mus:.55,sfx:.9,btn:1,alpha:.85};
 let SET=Object.assign({},SET0),BIND=Object.assign({},BIND0);
 try{const o=JSON.parse(localStorage.getItem('mr_set')||'null');if(o){Object.assign(SET,o.set||{});Object.assign(BIND,o.bind||{})}}catch(e){}
@@ -654,7 +656,7 @@ let camYaw=-PI/2,lockOn=true,lockT=null,camManualT=0;
 const press=a=>{if(a==='lock'){toggleLock();return}act[a]=.22};
 const use=a=>{if(act[a]>0){act[a]=0;return true}return false};
 let mouseHeavy=false,touchHeavy=false;const heavyHeld=()=>!!(window.__forceHeavy||keys[BIND.heavy]||mouseHeavy||touchHeavy);
-const guardHeld=()=>!!(window.__forceGuard||keys[BIND.guard]||(BIND.guard.startsWith('Shift')&&(keys.ShiftLeft||keys.ShiftRight))||touchGuard);
+const guardRaw=()=>!!(window.__forceGuard||keys[BIND.guard]||(BIND.guard.startsWith('Shift')&&(keys.ShiftLeft||keys.ShiftRight))||touchGuard);const guardHeld=()=>G.weapon!=='spear'&&guardRaw();
 function rawMove(){let x=0,y=0;if(keys[BIND.left]||keys.ArrowLeft)x--;if(keys[BIND.right]||keys.ArrowRight)x++;if(keys[BIND.up]||keys.ArrowUp)y--;if(keys[BIND.down]||keys.ArrowDown)y++;const m=Math.hypot(x,y);if(m>0)return{x:x/m,y:y/m};return{x:joy.x,y:joy.y}}
 function moveVec(){if(window.__botMove)return window.__botMove;const r=rawMove(),fx=Math.cos(camYaw),fy=Math.sin(camYaw);return{x:fx*(-r.y)+(-fy)*r.x,y:fy*(-r.y)+fx*r.x}}
 addEventListener('keydown',e=>{initAudio();if(G.scene==='cut'){if(['Escape','Enter','Space','KeyP'].includes(e.code)){e.preventDefault();skipCut()}return}if(bindWait){e.preventDefault();if(e.code!=='Escape'){for(const k in BIND)if(BIND[k]===e.code&&k!==bindWait)BIND[k]=BIND[bindWait];BIND[bindWait]=e.code;rebuildKeymap();saveSet();keysHint()}bindWait=null;renderBinds();return}if(G.scene==='play'&&['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab'].includes(e.code))e.preventDefault();if(e.code==='Escape'||e.code==='KeyP'){if(G.scene==='play')togglePause();return}if(e.repeat)return;keys[e.code]=true;if(KEYMAP[e.code]&&G.scene==='play')press(KEYMAP[e.code])});
@@ -1118,12 +1120,14 @@ function buildWorld(th){
 }
 
 /* ================= PLAYER LOGIC ================= */
-function newPlayer(){const pm=1+(G.perm||0),hp=Math.round((200+G.bonus.hp)*pm),ki=Math.round((100+G.bonus.ki)*pm);return{x:W/2,y:H/2+700,z:0,r:28,hp,maxhp:hp,ki,maxki:ki,ang:-PI/2,state:'idle',t:0,dur:0,atk:null,combo:0,comboT:0,buf:null,iframe:0,kiDelay:0,pulseWin:0,pulseAmt:0,lastCost:0,guardT:0,counterT:0,burst:20,buff:0,armor:0,kd:0,heals:3+G.bonus.heal,stance:1,flash:0,vx:0,vy:0,moving:false,dead:false,deadT:0,healed:false,dd:null,us:null,spd:0}}
+function newPlayer(){const pm=1+(G.perm||0),hp=Math.round((200+G.bonus.hp)*pm),ki=Math.round((100+G.bonus.ki)*pm);return{x:W/2,y:H/2+700,z:0,r:28,hp,maxhp:hp,ki,maxki:ki,ang:-PI/2,state:'idle',t:0,dur:0,atk:null,combo:0,comboT:0,buf:null,iframe:0,kiDelay:0,pulseWin:0,pulseAmt:0,lastCost:0,guardT:0,counterT:0,burst:20,buff:0,armor:0,kd:0,heals:3+G.bonus.heal,stance:1,flash:0,vx:0,vy:0,moving:false,dead:false,deadT:0,healed:false,dd:null,us:null,spd:0,sg:0,sl:0,sgT:0,oni:0,fSpd:0,ultMul:1,spN:0,spT:0,gPrev:false,gEdge:false}}
 function nearestE(range){if(lockOn&&lockT&&!lockT.dead&&lockT.z<100&&lockT.state!=='enter'&&dist(lockT,P)-lockT.r<range)return lockT;let b=null,bd=range;for(const e of E){if(e.dead||e.z>100||e.state==='enter')continue;const d=dist(e,P)-e.r;if(d<bd){bd=d;b=e}}return b}
 function clampA(o){o.x=clamp(o.x,AX0+o.r,AX1-o.r);o.y=clamp(o.y,AY0+o.r,AY1-o.r)}
 function updPlayer(dt){
  const p=P;if(!p)return;
- const rdt2=dt/(G.gs||1);p.iframe-=dt;p.kiDelay-=dt;p.pulseWin-=dt;p.buff-=rdt2;p.armor-=rdt2;p.flash-=dt;p.comboT-=dt;p.counterT-=dt;
+ const rdt2=dt/(G.gs||1);p.iframe-=dt;p.kiDelay-=dt;p.pulseWin-=dt;p.buff-=rdt2;p.armor-=rdt2;p.flash-=dt;p.comboT-=dt;p.counterT-=dt;p.oni-=rdt2;p.fSpd-=rdt2;p.spT-=dt;
+ {const gh=guardRaw();p.gEdge=gh&&!p.gPrev;p.gPrev=gh}
+ if(G.weapon==='spear'){p.sgT+=dt;if(p.sgT>5&&p.sg>0)p.sg=Math.max(0,p.sg-14*dt)}
  p.x+=p.vx*dt;p.y+=p.vy*dt;const air=p.z>0||p.vz>0,dm=Math.pow(air?.35:.003,dt);p.vx*=dm;p.vy*=dm;
  if(air){p.vz=(p.vz||0)-GRAV*dt;p.z=Math.max(0,p.z+p.vz*dt);if(p.z<=0){if(p.vz<-250){shake(6);parts(p.x,p.y,5,12,['#b8ad98','#8f8a80'],220,8,.6);sfx('hit');p.vz=-p.vz*.22;if(p.vz<90)p.vz=0}else p.vz=0}}
  if(p.dead){p.deadT+=dt;if(p.deadT>2&&G.scene==='play')showDead();return}
@@ -1136,11 +1140,12 @@ function updPlayer(dt){
   if(use('heal')){if(p.heals>0){p.state='heal';p.t=0;p.healed=false;p.heals--;return}say('滷肉飯吃完了','#ffb0a0')}
   if(use('dodge'))return startDodge(mv);
   if(use('counter'))return startCounter();
+  if(G.weapon==='spear'&&p.gEdge)return startSpirit();
   if(use('light'))return startAtk('l');
   if(use('heavy'))return startAtk('h');
   if(p.state==='idle'&&guardHeld()){p.state='guard';p.guardT=0}
   if(p.state==='guard'){p.guardT+=dt;if(!guardHeld())p.state='idle'}
-  const sp=(p.state==='guard'?170:430)*(p.buff>0?1.12:1);
+  const sp=(p.state==='guard'?170:430)*(p.buff>0?1.12:1)*(p.fSpd>0?2:1);
   // momentum: ~0.12s to reach full speed, ~0.1s to stop; turning sheds speed
   const tvx=mag>.15?mv.x*sp:0,tvy=mag>.15?mv.y*sp:0,acc=dampK(mag>.15?9:12,dt);p.mvx=lerp(p.mvx||0,tvx,acc);p.mvy=lerp(p.mvy||0,tvy,acc);
   if(mag>.15&&p.state!=='guard'){const da=Math.abs(angD(p.ang,Math.atan2(mv.y,mv.x)));if(da>1.6){p.mvx*=Math.pow(.25,dt*4);p.mvy*=Math.pow(.25,dt*4)}}
@@ -1158,7 +1163,7 @@ function updPlayer(dt){
   case'hurt':case'broken':p.t+=dt;if(p.t>=p.dur)p.state='idle';break;
   case'counter':p.t+=dt;if(p.t>=.5)p.state='idle';break;
   case'parry':{p.t+=dt;const s=p.parSrc;if(s&&!s.dead){const dd=dist(s,p),want=s.r+p.r+55;p.ang=turn(p.ang,Math.atan2(s.y-p.y,s.x-p.x),dt*10);if(p.t>.42&&p.t<.58&&dd>want&&dd<520){const v=Math.min(1500,(dd-want)/.12);p.x+=Math.cos(p.ang)*v*dt;p.y+=Math.sin(p.ang)*v*dt}}
-   if(!p.parHit&&p.t>=.58){p.parHit=true;sfx('big');shake(14);G.hitstop=.09;if(s&&!s.dead){dealE(s,p.parRed?100:60,p.parRed?100:45);if(!s.dead){s.parT=Math.max(s.parT||0,s.d.boss?1.4:1);pop(s.x,s.y,s.d.h+50,'破綻！','#ffd23f',30)}glow(s.x-Math.cos(p.ang)*s.r*.5,s.y-Math.sin(p.ang)*s.r*.5,s.d.h*.5,30,0xffd070,800,9,.6);ring(s.x,s.y,10,s.r+120,.4,0xffd23f,7)}}
+   if(!p.parHit&&p.t>=.58){p.parHit=true;sfx('big');shake(14);G.hitstop=.09;if(s&&!s.dead){dealE(s,(p.parRed?100:60)*(G.weapon==='spear'?2:1),p.parRed?100:45);if(!s.dead){s.parT=Math.max(s.parT||0,s.d.boss?1.4:1);pop(s.x,s.y,s.d.h+50,'破綻！','#ffd23f',30)}glow(s.x-Math.cos(p.ang)*s.r*.5,s.y-Math.sin(p.ang)*s.r*.5,s.d.h*.5,30,0xffd070,800,9,.6);ring(s.x,s.y,10,s.r+120,.4,0xffd23f,7)}}
    if(p.t>=1.0){p.state='idle';p.comboT=.4}break}
   case'counterHit':p.t+=dt;p.x+=Math.cos(p.ang)*220*dt*(1-p.t/.4);p.y+=Math.sin(p.ang)*220*dt*(1-p.t/.4);if(p.t>=.4)p.state='idle';break;
   case'heal':p.t+=dt;if(!p.healed&&p.t>=.55){p.healed=true;sfx('heal');const h=Math.round(p.maxhp*.45);p.hp=Math.min(p.maxhp,p.hp+h);pop(p.x,p.y,170,'+'+h,'#7dff8a',26);parts(p.x,p.y,60,16,['#7dff8a','#c8ffd0'],200,8,.7,-120)}if(p.t>=.85)p.state='idle';break;
@@ -1177,11 +1182,21 @@ function startDodge(mv){
  p.dd={x,y,spd:dd.spd,dur:dd.dur,back:m<=.15};p.state='dodge';p.t=0;p.iframe=dd.dur*.78;sfx('dodge');parts(p.x,p.y,4,6,['#b8ad98','#9a917f'],120,7,.4);
 }
 function startCounter(){const p=P;if(p.ki<=0&&p.buff<=0){say('氣力不足','#8fd0ff');return}if(p.buff<=0){p.ki-=12;p.kiDelay=.5}p.state='counter';p.t=0;p.counterT=.32;const t=nearestE(900);if(t)p.ang=Math.atan2(t.y-p.y,t.x-p.x);sfx('swing')}
+const FLURRY=(()=>{const dur=1.12,seg=dur/8;return{dmg:15,ki:18,kd:7,range:185,arc:1.8,dur,hits:[...Array(8)].map((_,i)=>i*seg+seg*.45),cancel:dur-.05,lunge:0,flurry:1,mv:'L1'}})();
+const SPIRIT=[{dmg:30,ki:8,kd:14,range:235,arc:1.9,dur:.5,hits:[.2],cancel:.3,lunge:200,mv:'S1',sp:1},{dmg:32,ki:8,kd:16,range:245,arc:2.7,dur:.52,hits:[.2],cancel:.32,lunge:160,mv:'S2',sp:2},{dmg:72,ki:14,kd:40,range:265,arc:7,dur:1.0,hits:[.6],cancel:.8,lunge:150,mv:'S3',sp:3,armor:1}];
+function startSpirit(){const p=P;const cur=p.state==='attack'&&p.atk&&p.atk.sp?p.atk.sp:(p.spT>0?p.spN:0);let n;
+ if(cur>0&&cur<3)n=cur+1;else{if(p.sg<100){say('氣刃還沒滿（打中敵人累積）','#ffe680');return}n=1;p.sg=0}
+ if(p.ki<=0&&p.buff<=0){say('氣力不足','#8fd0ff');return}
+ const base=SPIRIT[n-1],tm=STANCE[p.stance].tm;p.atk=Object.assign({},base,{kind:'s',dur:base.dur*tm,hits:base.hits.map(h=>h*tm),cancel:base.cancel*tm,hi:0,k:'melee',chg:0,chgOK:false});
+ const cost=base.ki*STANCE[p.stance].ki;if(p.buff>0)p.lastCost=0;else{p.ki-=cost;p.kiDelay=.75;p.lastCost=cost}
+ p.state='attack';p.t=0;p.buf=null;p.combo=0;p.spN=n;const tg=nearestE(520);if(tg)p.ang=Math.atan2(tg.y-p.y,tg.x-p.x);else{const mv=moveVec();if(Math.hypot(mv.x,mv.y)>.2)p.ang=Math.atan2(mv.y,mv.x)}
+ sfx(n===3?'heavySwing':'swing');const c=CHGC[Math.max(1,p.sl)];glow(p.x,p.y,120,8+n*4,c,260,5,.35);if(n===1)pop(p.x,p.y,220,'氣刃斬','#ffffff',20)}
+function spiritUp(){const p=P;p.sl=Math.min(3,p.sl+1);p.sg=0;const c=CHGC[p.sl];ring(p.x,p.y,10,240,.5,c,8);glow(p.x,p.y,120,36,c,600,8,.7);flare(p.x,p.y,150,c,2.6,.45);sfx('chg'+p.sl);pop(p.x,p.y,250,'氣刃・'+['','橘','綠','紅'][p.sl]+'！傷害 +'+(p.sl*5)+'%','#'+c.toString(16).padStart(6,'0'),28);shake(6)}
 function startAtk(kind){
  const p=P,w=WEAP[G.weapon],st=STANCE[p.stance];
  if(p.ki<=0&&p.buff<=0){say('氣力不足','#8fd0ff');return}
- let base;if(kind==='l'){const chain=(p.state==='attack'&&p.atk&&p.atk.kind==='l')||p.comboT>0;p.combo=chain?p.combo+1:0;base=w.light[p.combo%w.light.length]}else{base=w.heavy;p.combo=0}
- const tm=st.tm;p.atk=Object.assign({},base,{kind,dur:base.dur*tm,hits:base.hits.map(h=>h*tm),cancel:base.cancel*tm,hi:0,k:base.k||'melee',chg:0,chgOK:kind==='h'});
+ let base;if(kind==='l'){const chain=(p.state==='attack'&&p.atk&&p.atk.kind==='l')||p.comboT>0;p.combo=chain?p.combo+1:0;base=w.light[p.combo%w.light.length]}else{base=(G.weapon==='dual'&&p.oni>0)?FLURRY:w.heavy;p.combo=0}
+ const tm=st.tm;p.atk=Object.assign({},base,{kind,dur:base.dur*tm,hits:base.hits.map(h=>h*tm),cancel:base.cancel*tm,hi:0,k:base.k||'melee',chg:0,chgOK:kind==='h'&&!base.flurry});
  const cost=base.ki*st.ki;if(p.buff>0)p.lastCost=0;else{p.ki-=cost;p.kiDelay=.75;p.lastCost=cost}
  p.state='attack';p.t=0;p.buf=null;
  const tg=nearestE(p.atk.k==='proj'||p.atk.k==='lob'?1100:520);
@@ -1191,17 +1206,20 @@ function startAtk(kind){
 function updAtk(dt){
  const p=P,a=p.atk;if(p.__freeze!=null){p.t=p.__freeze;return}
  if(a.chgOK&&a.hi===0){const hp=a.hits[0]*.78;if(p.t>=hp){if(heavyHeld()&&a.chg<1.5){p.t=hp;a.chg+=dt;const lv=chgLv(a.chg);if(use('dodge'))return startDodge(moveVec());
-    {const mv=moveVec(),mg=Math.hypot(mv.x,mv.y);if(mg>.15){const v=430*.5;p.x+=mv.x*v*dt;p.y+=mv.y*v*dt;p.moving=true;p.spd=v;p.ang=turn(p.ang,Math.atan2(mv.y,mv.x),dt*10)}else{p.moving=false;p.spd=0;const tg=lockOn&&lockT&&!lockT.dead?lockT:null;if(tg)p.ang=turn(p.ang,Math.atan2(tg.y-p.y,tg.x-p.x),dt*6)}}
+    {const mv=moveVec(),mg=Math.hypot(mv.x,mv.y);if(mg>.15){const v=430*.5*(p.fSpd>0?2:1);p.x+=mv.x*v*dt;p.y+=mv.y*v*dt;p.moving=true;p.spd=v;p.ang=turn(p.ang,Math.atan2(mv.y,mv.x),dt*10)}else{p.moving=false;p.spd=0;const tg=lockOn&&lockT&&!lockT.dead?lockT:null;if(tg)p.ang=turn(p.ang,Math.atan2(tg.y-p.y,tg.x-p.x),dt*6)}}
     if(lv>(a.lvS||0)){a.lvS=lv;const c=CHGC[lv];ring(p.x,p.y,10,110+lv*35,.35,c,6);glow(p.x,p.y,120,10+lv*6,c,300,6,.45);sfx('chg'+lv);pop(p.x,p.y,215,['','壹','貳','參'][lv],'#'+c.toString(16).padStart(6,'0'),22+lv*5);if(lv===3){p.flash=.15;shake(5)}}
     return}
    a.chgOK=false;const lv=chgLv(a.chg);if(lv>0){a.dmg*=[1,1.35,1.7,2.2][lv];a.kd*=[1,1.3,1.6,2][lv];if(a.range)a.range*=1+lv*.08;if(a.aoe)a.aoe*=1+lv*.12;if(a.lunge)a.lunge*=1+lv*.25;a.charged=lv/3;a.lv=lv;if(lv===3){a.armorHit=1;shake(6)}sfx('chgGo',{lv})}}}
- p.t+=dt*spdMul();
- if(use('light'))p.buf='l';if(use('heavy'))p.buf='h';
+ if(G.weapon==='fruit'){const mv=moveVec(),mg=Math.hypot(mv.x,mv.y);if(mg>.15){const v=430*.85*(p.fSpd>0?2:1);p.x+=mv.x*v*dt;p.y+=mv.y*v*dt;p.moving=true;p.spd=v}}
+ if(a.flurry&&p.t<a.dur-.1){const tg=lockOn&&lockT&&!lockT.dead?lockT:nearestE(450);if(tg){p.ang=turn(p.ang,Math.atan2(tg.y-p.y,tg.x-p.x),dt*8)}if(!tg||dist(tg,p)-tg.r>a.range*.55){p.x+=Math.cos(p.ang)*320*dt;p.y+=Math.sin(p.ang)*320*dt}}
+ p.t+=dt*spdMul()*(G.weapon==='hammer'?.7:1);
+ if(use('light'))p.buf='l';if(use('heavy'))p.buf='h';if(G.weapon==='spear'&&p.gEdge)p.buf='s';
+ if(a.sp===3&&a.hi>=1&&!a.lvd){a.lvd=1;if(a.sHit)spiritUp();else say('大迴旋沒打中，氣刃沒有升階','#ffe680')}
  if(a.hi>0){if(p.burst>=100&&use('skill'))return startUlt();if(use('dodge'))return startDodge(moveVec());if(use('counter'))return startCounter()}
  if(a.lunge&&p.t<a.hits[0]){const tg=nearestE(560);if(!tg||dist(tg,p)-tg.r>(a.range||140)*.5){p.x+=Math.cos(p.ang)*a.lunge*dt;p.y+=Math.sin(p.ang)*a.lunge*dt}}
  while(a.hi<a.hits.length&&p.t>=a.hits[a.hi]){pHit(a);a.hi++;if(a.hi===1&&a.lv>=2)chgFx(a);if(a.hi===1&&p.lastCost>0){p.pulseWin=.8;p.pulseAmt=p.lastCost*.85}}
- if(p.t>=a.cancel&&p.buf){const b=p.buf;p.buf=null;startAtk(b);return}
- if(p.t>=a.dur){p.state='idle';p.comboT=a.kind==='l'?.35:0;if(p.ki<0)setBroken(.9)}
+ if(p.t>=a.cancel&&p.buf){const b=p.buf;p.buf=null;if(b==='s'){startSpirit();if(p.atk!==a)return}else{startAtk(b);return}}
+ if(p.t>=a.dur){p.state='idle';p.comboT=a.kind==='l'?.35:0;if(a.sp){p.spN=a.sp;p.spT=.45}if(p.ki<0)setBroken(.9)}
 }
 const CHGC=[0,0xff8a1e,0x3dff6a,0xff2030];function chgLv(c){return c>=1.1?3:c>=.7?2:c>=.3?1:0}
 function chgFx(a){const p=P,c=Math.cos(p.ang),s=Math.sin(p.ang),lv=a.lv,col=CHGC[lv],w=G.weapon,dm=a.dmg,kd=a.kd;
@@ -1217,13 +1235,14 @@ function chgFx(a){const p=P,c=Math.cos(p.ang),s=Math.sin(p.ang),lv=a.lv,col=CHGC
    glow(sx,sy,20,20+lv*8,col,520,6,.5);for(const e of E)hitIn(e,e=>e.z<80&&Math.hypot(e.x-sx,e.y-sy)<R+e.r&&Math.hypot(e.x-sx,e.y-sy)>(a.range||120)*.6)}
  else if(w==='fruit'){const last=PR[PR.length-1];if(last&&last.team==='p'){if(lv===3){last.r*=1.6;if(last.aoe)last.aoe*=1.6;last.dmg*=1.15;last.big=1}
    for(const da of[-.45,.45]){const q={...last,big:0,dmg:last.dmg*.5,mesh:undefined,m:undefined};if(q.vx!==undefined&&!q.lob){const sp=Math.hypot(q.vx,q.vy),an=Math.atan2(q.vy,q.vx)+da;q.vx=Math.cos(an)*sp;q.vy=Math.sin(an)*sp}if(q.lob){const an=Math.atan2(q.ty-q.sy,q.tx-q.sx)+da,dd=Math.hypot(q.tx-q.sx,q.ty-q.sy);q.tx=q.sx+Math.cos(an)*dd;q.ty=q.sy+Math.sin(an)*dd}PR.push(q)}}}}
+function p_flurryFx(a){const p=P,i=a.hi;arcFx(p.x,p.y,90+(i%3)*25,p.ang+(i%2?.5:-.5),1.6,a.range,i%2?0xff3040:0xffb0a0,.22)}
 function pHit(a){
- if(PMODEL&&a.k!=='proj'&&a.k!=='lob')PMODEL.kick=1;
+ if(PMODEL&&a.k!=='proj'&&a.k!=='lob')PMODEL.kick=1;if(a.flurry){sfx('swing');p_flurryFx(a)}
  const p=P,c=Math.cos(p.ang),s=Math.sin(p.ang);
  if(a.k==='proj'){sfx('shoot');PR.push({team:'p',x:p.x+c*30,y:p.y+s*30,z:140,vx:c*a.psp,vy:s*a.psp,r:18,dmg:a.dmg,kd:a.kd,sp:a.sp,life:.9,t:0});return}
  if(a.k==='lob'){sfx('shoot');const tg=nearestE(900);const tx=tg?tg.x:p.x+c*450,ty=tg?tg.y:p.y+s*450;PR.push({team:'p',lob:1,sx:p.x,sy:p.y,tx,ty,T:.6,t:0,x:p.x,y:p.y,z:150,r:24,dmg:a.dmg,kd:a.kd,sp:a.sp,aoe:a.aoe});return}
  if(a.k==='slam'){const sx=p.x+c*125,sy=p.y+s*125;ring(sx,sy,20,a.range+40,.45,0xffd9a0,8);parts(sx,sy,10,34,['#b8ad98','#8f8a80','#6b5a48','#ffffff'],460,10,.9);glow(sx,sy,20,14,0xffc070,420,5,.4);shake(12);sfx('big');for(const e of E){if(!e.dead&&e.z<80&&Math.hypot(e.x-sx,e.y-sy)<a.range+e.r)dealE(e,a.dmg,a.kd)}return}
- arcFx(p.x,p.y,G.weapon==='hammer'?100:115,p.ang,a.arc,a.range+20,G.weapon==='dual'?0xff6b6b:G.weapon==='hammer'?0xffd0a0:0xfff4c0);
+ arcFx(p.x,p.y,G.weapon==='hammer'?100:115,p.ang,a.arc,a.range+20,a.sp?CHGC[Math.max(1,P.sl)]:G.weapon==='dual'?0xff6b6b:G.weapon==='hammer'?0xffd0a0:0xfff4c0);
  if(G.weapon==='hammer')parts(p.x+c*140,p.y+s*140,100,10,['#b8ad98','#8f8a80'],240,7,.6);
  if(a.whip&&PMODEL){PMODEL.hv.set(c*16,4,s*16);partsUp(p.x+c*a.range*.8,p.y+s*a.range*.8,60,10,WATERC,140,6,.6,150,450)}
  for(const e of E){if(e.dead||e.z>80)continue;const dx=e.x-p.x,dy=e.y-p.y,dd=Math.hypot(dx,dy);if(dd-e.r>a.range)continue;
@@ -1281,7 +1300,7 @@ function buildWatermelon(){if(!WMMAT){const rind=ctex(512,256,(g,w,h)=>{g.fillSt
 const FK=[[1.2,-250,-300,1.35,.2],[1.32,-245,-30,1.3,.5],[1.55,-225,240,1.15,.8],[1.95,-150,520,.55,1],[2.15,-70,470,-.45,1],[2.32,0,-1,-1.0,1],[2.4,0,-1,-.95,0],[2.7,20,300,-.5,0],[3.0,30,420,.3,0],[3.3,80,80,-1.2,0],[3.5,90,50,-.35,.6],[3.62,95,45,-.3,.5],[3.85,110,-200,-1.4,.3],[4.0,120,-420,-1.5,.2]];
 function fishAt(t,th){let i=0;while(i<FK.length-2&&t>FK[i+1][0])i++;const A=FK[i],B=FK[i+1],u=EZ.s(clamp((t-A[0])/(B[0]-A[0]),0,1)),zz=v=>v===-1?th*.72:v;return{a:lerp(A[1],B[1],u),z:lerp(zz(A[2]),zz(B[2]),u),pitch:lerp(A[3],B[3],u),jaw:lerp(A[4],B[4],u)}}
 function ultTgt(p){const s=p.us;if(s.tg&&!s.tg.dead)return s.tg;return null}
-function startUlt(){const p=P;p.burst=0;p.state='ult';p.t=0;p.iframe=4.3;const tg=nearestE(1500);p.us={tg};banner('武技・'+WEAP[G.weapon].ult,'',1300,true);G.flash={c:'255,210,60',a:.5};sfx('burst');shake(8);if(tg)p.ang=Math.atan2(tg.y-p.y,tg.x-p.x);for(const e of E){e.hold=1;clearTg(e)}G.camZ=G.weapon==='spear'?1.55:1.15}
+function startUlt(){const p=P;p.burst=0;p.ultMul=1;if(G.weapon==='spear'){p.ultMul=[1,1.5,2,3][p.sl];if(p.sl>0)pop(p.x,p.y,260,'氣刃解放 ×'+p.ultMul,'#'+CHGC[p.sl].toString(16).padStart(6,'0'),30);p.sl=0;p.sg=0}p.state='ult';p.t=0;p.iframe=4.3;const tg=nearestE(1500);p.us={tg};banner('武技・'+WEAP[G.weapon].ult,'',1300,true);G.flash={c:'255,210,60',a:.5};sfx('burst');shake(8);if(tg)p.ang=Math.atan2(tg.y-p.y,tg.x-p.x);for(const e of E){e.hold=1;clearTg(e)}G.camZ=G.weapon==='spear'?1.55:1.15}
 function endUlt(){const p=P;p.state='idle';p.armor=3;p.buff=5;p.iframe=.3;for(const e of E){e.hold=0;if(e.z>0&&!e.d.float&&e.state!=='enter')e.z=0}G.camZ=1;ultClear();say('霸體！3 秒內不會被打斷','#ffd23f',24);ring(p.x,p.y,10,170,.5,0xffd23f,8);sfx('pulse')}
 function ultTrail(p){const t=p.t;switch(G.weapon){case'spear':return(t>.45&&t<.66)||(t>2.95&&t<3.35);case'dual':return t>.3&&t<3.5;case'hammer':return(t>.45&&t<.68)||(t>1.25&&t<1.48)||(t>2.85&&t<3.06)}return false}
 function updUlt(dt){
@@ -1360,8 +1379,8 @@ function hitP(dmg,src,a){
    if(p.hp<=0)dieP();return'block'}
  }
  const arm=p.armor>0||(p.state==='attack'&&p.atk&&p.atk.armor&&p.t<p.atk.hits[0]+.05);
- if(arm){const d=dmg*(p.armor>0?.7:.75);p.hp-=d;p.flash=.1;glow(p.x,p.y,120,14,0xffc040,420,5,.35);pop(p.x,p.y,160,Math.round(d),'#ffb040',22);p.burst=Math.min(100,p.burst+d*.125*(1+G.bonus.burst));shake(4);sfx('guard');if(p.hp<=0)dieP();return'hit'}
- p.hp-=dmg;p.flash=.15;glow(p.x,p.y,110,10,0xff6040,380,5,.35);pop(p.x,p.y,160,Math.round(dmg),'#ff5a4a',dmg>60?30:24);p.burst=Math.min(100,p.burst+dmg*.125*(1+G.bonus.burst));
+ if(arm){const d=dmg*(p.armor>0?.7:.75);p.hp-=d;p.sg=0;p.flash=.1;glow(p.x,p.y,120,14,0xffc040,420,5,.35);pop(p.x,p.y,160,Math.round(d),'#ffb040',22);p.burst=Math.min(100,p.burst+d*.125*(1+G.bonus.burst));shake(4);sfx('guard');if(p.hp<=0)dieP();return'hit'}
+ p.hp-=dmg;p.sg=0;p.flash=.15;glow(p.x,p.y,110,10,0xff6040,380,5,.35);pop(p.x,p.y,160,Math.round(dmg),'#ff5a4a',dmg>60?30:24);p.burst=Math.min(100,p.burst+dmg*.125*(1+G.bonus.burst));
  if(src){const an=Math.atan2(p.y-src.y,p.x-src.x);p.vx+=Math.cos(an)*(dmg>60?560:320);p.vy+=Math.sin(an)*(dmg>60?560:320)}
  if(dmg>=60&&!(red&&p.state==='guard'))p.vz=360;
  const big=dmg>=60&&!(red&&p.state==='guard');p.state=red&&p.state==='guard'?'broken':'hurt';p.t=0;p.kd=big?1:0;p.dur=big?1.0:p.state==='broken'?.7:.38;if(big)p.iframe=.95;p.pulseWin=0;
@@ -1374,6 +1393,8 @@ function counterOK(src,red){
  pop(p.x,p.y,210,red?'反擊成功！':'反擊！','#ffd23f',red?34:28);glow(p.x+Math.cos(p.ang)*40,p.y+Math.sin(p.ang)*40,120,30,red?0xff5040:0xfff0b0,700,8,.6);sfx('counter');ring(p.x,p.y,10,170,.4,0xffd23f,6,90);shake(9);
  p.ki=Math.min(p.maxki,p.ki+25);p.burst=Math.min(100,p.burst+(red?12:5));
  if(src&&!src.dead){p.ang=Math.atan2(src.y-p.y,src.x-p.x);src.parT=1.2;src.state='idle';src.atk=null;src.z=src.d.float?20:0;clearTg(src);const k=src.d.boss?240:520;src.vx+=Math.cos(p.ang)*k;src.vy+=Math.sin(p.ang)*k}
+ if(G.weapon==='dual'){p.state='counterHit';p.t=0;p.iframe=.6;p.oni=5;banner('鬼人化','傷害 ×1.5・爆擊率 +15%・重攻擊變亂刀',1100);G.flash={c:'255,30,30',a:.3};sfx('chg3');ring(p.x,p.y,10,220,.5,0xff2030,8);glow(p.x,p.y,110,40,0xff2030,600,8,.7)}
+ else if(G.weapon==='fruit'){p.state='counterHit';p.t=0;p.iframe=.6;p.fSpd=3;pop(p.x,p.y,250,'疾風！移速 ×2','#7dfff0',26);sfx('chg2');ring(p.x,p.y,10,200,.45,0x7dfff0,7);parts(p.x,p.y,20,24,['#7dfff0','#ffffff'],380,7,.6)}
  G.camZ=.6;G.parCam=1.15;
 }
 function dieP(){const p=P;p.hp=0;p.dead=true;p.state='dead';p.deadT=0;G.slowT=.8;banner('力盡','',1800);G.deaths++}
@@ -1442,10 +1463,11 @@ function actUpd(e,a,dt){
  if(a.k==='dash'){const k=1-e.t/a.act*.5;e.x+=e.dv.x*k*dt;e.y+=e.dv.y*k*dt;if(Math.random()<.4)parts(e.x,e.y,3,1,['#b8ad98'],80,8,.4);if(!e.hitDone&&bodyTouch(e,P,10)){if(hitP(a.dmg,e,a)!=='miss'){e.hitDone=true;if(e.key==='truck'||e.key==='truck2'){const c=Math.cos(e.ang),sn=Math.sin(e.ang),side=((P.x-e.x)*-sn+(P.y-e.y)*c)>=0?1:-1;P.vx+=-sn*side*900+c*300;P.vy+=c*side*900+sn*300}}}}
  if(a.k==='spin'){const an=Math.atan2(P.y-e.y,P.x-e.x);e.x+=Math.cos(an)*a.spd*dt;e.y+=Math.sin(an)*a.spd*dt;e.tick-=dt;if(e.tick<=0){e.tick=a.tick;arcFx(e.x,e.y,90,e.anim*8,TAU,a.radius,0xffd0a0,.2);if(dist(e,P)<a.radius+P.r)hitP(a.dmg,e,a)}}
 }
-const ULTM={hammer:1.6,dual:1.7,spear:1.3,fruit:.3};
+const WDMG={dual:1.2,spear:1.2};const ULTM={hammer:1.6,dual:1.7,spear:1.3,fruit:.3};
 function dealE(e,dmg,kd,ult){
  if(e.dead||e.trans)return;
- let m=(1+G.bonus.atk)*atkMul()*(P.state==='ult'?ULTM[G.weapon]:1)*STANCE[P.stance].dmg*(P.buff>0?1.3:1)*(e.stag>0?1.5:1);const crit=Math.random()<.12;if(crit)m*=1.6;
+ const oni=G.weapon==='dual'&&P.oni>0;let m=(1+G.bonus.atk)*atkMul()*(P.state==='ult'?ULTM[G.weapon]*(P.ultMul||1):1)*STANCE[P.stance].dmg*(P.buff>0?1.3:1)*(e.stag>0?1.5:1)*(WDMG[G.weapon]||1)*(oni?1.5:1)*(G.weapon==='spear'?1+.05*P.sl:1);const crit=Math.random()<.12+(oni?.15:0);if(crit)m*=oni?2:1.6;
+ if(G.weapon==='spear'&&!ult&&P.state==='attack'&&P.atk){if(P.atk.sp===3)P.atk.sHit=1;if(!P.atk.sp){const was=P.sg;P.sg=Math.min(100,P.sg+(P.atk.kind==='h'?14:7));if(was<100&&P.sg>=100){pop(P.x,P.y,230,'氣刃滿！按「氣刃」','#ffffff',22);sfx('glint')}}P.sgT=0}
  const v=Math.max(1,Math.round(dmg*m*rand(.92,1.08)));
  e.hp-=v;e.flash=.1;e.hitT=.28;e.ki-=kd*(P.buff>0?1.3:1);e.kiIdle=1.3;
  pop(e.x,e.y,e.d.h*.75+e.z,crit?v+'!':v,crit?'#ffd23f':e.stag>0?'#ffa040':'#ffffff',crit?34:v>90?30:24);
@@ -1569,7 +1591,10 @@ const MOVES={
   L1:[[.6,{hR:[-.08,1.04,.22],g:.36,sp:.75,hy:.5,cr:-.11,lean:.02}],[1,{hR:[.62,1.1,.05],bl:[1,.04,-.06],g:.14,sp:-.05,hy:.15,lean:.2,cr:-.18,hz:.08,fL:[.42,-.1,0],fR:[-.22,.18,0]},'i'],[1.4,{hR:[.58,1.1,.06]}],[2,{R:1}]],
   L2:[[.6,{hR:[-.05,1.3,.24],bl:[1,-.02,-.15],g:.34,sp:.8,hy:.5,cr:-.08,lean:0}],[1,{hR:[.6,1.28,.04],bl:[1,-.05,-.05],g:.14,sp:-.1,hy:.1,lean:.16,cr:-.16,hz:.08,fL:[.44,-.1,0],fR:[-.24,.18,0]},'i'],[1.4,{}],[2,{R:1}]],
   L3:[[.6,{hR:[-.1,.92,.24],bl:[1,.12,-.1],g:.36,sp:.85,hy:.55,cr:-.15,lean:.05}],[1,{hR:[.62,1.04,.05],bl:[1,0,-.05],g:.14,sp:-.05,hy:.12,lean:.22,cr:-.2,hz:.1,fL:[.44,-.1,0],fR:[-.24,.18,0]},'i'],[1.12,{hR:[.55,1.0,.06],bl:[1,-.18,-.05]}],[1.28,{hR:[.3,1.5,.08],bl:[.45,.88,-.05],sp:.1,lean:-.05,cr:-.12,bend:.5},'i'],[1.55,{hR:[.25,1.5,.1],bl:[.3,.95,-.05],bend:0}],[2,{R:1}]],
-  H:[[.7,{hR:[-.08,1.62,.24],bl:[-.6,.75,.15],g:-.2,sp:.55,hy:.35,lean:-.15,cr:-.05,eR:[-.2,-.3,1],eL:[-.2,-.5,-1],head:-.1}],[.86,{hR:[0,1.7,.2],bl:[-.3,.95,.05],bend:-.4}],[1,{hR:[.55,1.22,.06],bl:[.95,-.1,-.05],sp:-.25,hy:-.05,lean:.25,cr:-.17,hz:.12,fL:[.45,-.1,0],fR:[-.25,.2,0],bend:.6,eR:[-.3,-1,.7],eL:[-.2,-1,-.6],head:0},'i'],[1.25,{hR:[.55,1.08,.04],bl:[.85,-.5,-.02],bend:-.2},'o'],[1.6,{bend:0}],[2,{R:1}]]},
+  H:[[.7,{hR:[-.08,1.62,.24],bl:[-.6,.75,.15],g:-.2,sp:.55,hy:.35,lean:-.15,cr:-.05,eR:[-.2,-.3,1],eL:[-.2,-.5,-1],head:-.1}],[.86,{hR:[0,1.7,.2],bl:[-.3,.95,.05],bend:-.4}],[1,{hR:[.55,1.22,.06],bl:[.95,-.1,-.05],sp:-.25,hy:-.05,lean:.25,cr:-.17,hz:.12,fL:[.45,-.1,0],fR:[-.25,.2,0],bend:.6,eR:[-.3,-1,.7],eL:[-.2,-1,-.6],head:0},'i'],[1.25,{hR:[.55,1.08,.04],bl:[.85,-.5,-.02],bend:-.2},'o'],[1.6,{bend:0}],[2,{R:1}]],
+  S1:[[.6,{hR:[.05,1.6,.45],bl:[-.25,.8,.55],g:.3,sp:.7,hy:.45,lean:-.08,cr:-.06,eR:[-.2,-.2,1]}],[1,{hR:[.5,.92,-.32],bl:[.55,-.62,-.55],g:.25,sp:-.55,hy:-.2,lean:.22,cr:-.2,hz:.08,fL:[.42,-.1,0],fR:[-.22,.18,0],eR:[-.3,-1,.7]},'i'],[1.4,{hR:[.42,.85,-.38],bl:[.4,-.75,-.5]}],[2,{R:1}]],
+  S2:[[.6,{hR:[.3,.98,-.45],bl:[.3,-.25,-.92],g:.28,sp:-.75,hy:-.35,lean:.1,cr:-.16}],[1,{hR:[.48,1.15,.42],bl:[.4,.02,.92],g:.28,sp:.75,hy:.35,lean:.16,cr:-.14,hz:.06,fL:[.4,-.1,0],fR:[-.2,.18,0]},'i'],[1.35,{hR:[.3,1.15,.5],bl:[-.2,0,1],sp:.95}],[2,{R:1}]],
+  S3:[[.25,{hR:[.15,.95,.35],bl:[.6,-.5,.5],cr:-.26,lean:.2,sp:.4}],[.62,{hR:[0,1.6,.25],bl:[-.3,.9,.2],cr:-.02,jy:.42,lw:0,spin:-3.6,lean:-.1}],[.82,{hR:[-.08,1.72,.22],bl:[-.55,.8,.1],jy:.5,spin:-6.283,lw:0,lean:-.15,head:-.1}],[1,{hR:[.6,.98,.05],bl:[.9,-.48,0],g:.14,jy:0,spin:-6.283,lw:1,cr:-.28,lean:.32,hz:.12,sp:-.1,hy:0,fL:[.45,-.1,0],fR:[-.25,.2,0],head:0},'i'],[1.45,{spin:-6.283}],[2,{R:1,spin:-6.283}]]},
  dual:{ready:{hR:[.25,1.1,.24],bl:[.75,-.3,.35],hL:[.25,1.1,-.24],blL:[.75,-.3,-.35],sp:.1,hy:.15,cr:-.13,lean:.15,fL:[.16,-.17,0],fR:[-.14,.2,0],eR:[-.3,-1,.8],eL:[-.3,-1,-.8]},
   carry:{hR:[.12,1.0,.28],bl:[.6,-.7,.3],hL:[.12,1.0,-.28],blL:[.6,-.7,-.3],sp:0,hy:0,cr:-.02,lean:.12,lw:0},
   guard:{hR:[.32,1.38,.08],bl:[.25,.85,-.5],hL:[.3,1.33,-.08],blL:[.25,.85,.5],cr:-.16,lean:.1,sp:0,hy:.1},
@@ -1607,6 +1632,7 @@ function stateKeys(k,st,p){const MV=MOVES[k],R=MV.ready,c=MV._c||(MV._c={});
 function targetPose(p,m){const k=G.weapon,MV=MOVES[k],R=MV.ready,st=p.state;
  if(m.lastSt!==st||m.lastAtk!==p.atk||m.lastUlt!==(st==='ult'?p.us:null)){m.lastSt=st;m.lastAtk=p.atk;m.lastUlt=st==='ult'?p.us:null;m.snap=clonePose(m.ps||R);m.snap.spin=wrapA(m.snap.spin);if(m.ps)m.ps.spin=m.snap.spin}
  m.kf=12;
+ if(st==='attack'&&p.atk.flurry){const a=p.atk,seg=a.dur/8,i=Math.min(7,Math.floor(p.t/seg)),lt=p.t-i*seg,h=seg*.45,ph=lt<h?lt/h:1+(lt-h)/(seg-h);m.kf=70;return evalKeys(MV[['L1','L2','L1','L2','L4','L1','L2','L3'][i]],ph,R,R)}
  if(st==='attack'){const a=p.atk,h=a.hits[0],ph=p.t<h?p.t/h:1+(p.t-h)/Math.max(.01,a.dur-h);m.kf=60;let T=evalKeys(MV[a.mv],ph,m.snap,R);const hold=a.chgOK&&a.hi===0,lv=hold?chgLv(a.chg):(a.lv||0);if(lv)T=chgPose(clonePose(T),k,lv,ph,hold);return T}
  if(st==='ult'){m.kf=60;return evalKeys(ULTK[k],p.t,m.snap,R)}
  const sk=stateKeys(k,st,p);if(sk){m.kf=50;return evalKeys(sk,p.t,m.snap,R)}
@@ -1680,12 +1706,12 @@ function animPlayer(dt){
  const trailOn=trailState(p);
  const doTrail=(wpn,blW,tr,len)=>{if(!wpn){tr.decay();tr.update();return}wpn.getWorldPosition(_w1);if(trailOn&&k!=='fruit'){const tip=_w1.clone().addScaledVector(blW,len),base=_w1.clone().addScaledVector(blW,len*(k==='spear'?.6:k==='hammer'?.72:.2));if(k==='spear'&&wpn.userData.tip)wpn.userData.tip.getWorldPosition(tip);tr.push(base,tip)}else tr.decay();tr.c.set(k==='dual'?0xff5a3c:k==='hammer'?0xffb070:0xfff0c0);tr.update()};
  doTrail(m.wR,blR,m.tR,m.wlen);if(m.wL&&k==='dual')doTrail(m.wL,blL,m.tL,m.wlen);else{m.tL.decay();m.tL.update()}
- {const a=p.atk,hold=p.state==='attack'&&a&&a.chgOK&&a.hi===0&&a.chg>0;chgGlow(m,hold?chgLv(a.chg):(p.state==='attack'&&a&&a.lv?a.lv:0),blR,k)}
+ {const a=p.atk,hold=p.state==='attack'&&a&&a.chgOK&&a.hi===0&&a.chg>0,lv=hold?chgLv(a.chg):(p.state==='attack'&&a&&a.lv?a.lv:0);chgGlow(m,lv,blR,k);if(!lv){const sl=k==='spear'?p.sl||0:0;if(sl){setWE(m,CHGC[sl],.3+.12*Math.sin(G.time*6));m.slOn=1}else if(m.slOn){setWE(m,0,0);m.slOn=0}}}
  if(k==='spear')updRod(m,S0,dt,spR);
  if(k==='fruit')updFruitHand(p,m);
  if(k==='hammer'&&m.wR.userData.head){const s=m.gs;m.wR.userData.head.scale.setScalar(s)}
  m.bowl.visible=p.state==='heal';if(m.bowl.visible&&B.lH){B.lH.getWorldPosition(_w1);m.bowl.position.copy(m.root.worldToLocal(_w1.add(_w2.set(0,.05,0))))}
- const fl=p.flash>0?.5:0,gold=p.buff>0||p.armor>0||p.state==='ult',gp=gold?.025+.02*Math.sin(G.time*8):0;for(const mt of ASSET.heroMats)mt.emissive.setRGB(fl+gp*1.2,fl+gp*.7,fl*.3);
+ const fl=p.flash>0?.5:0,gold=p.buff>0||p.armor>0||p.state==='ult',gp=gold?.025+.02*Math.sin(G.time*8):0;const on=k==='dual'&&p.oni>0?.1+.06*Math.sin(G.time*10):0;for(const mt of ASSET.heroMats)mt.emissive.setRGB(fl+gp*1.2+on,fl+gp*.7,fl*.3);if(on&&Math.random()<dt*30)glow(p.x+rand(-25,25),p.y+rand(-25,25),rand(20,170),1,0xff2030,80,4,.5);
  if((p.armor>0||p.state==='ult')&&!p.dead&&Math.random()<dt*28)glow(p.x+rand(-30,30),p.y+rand(-30,30),rand(10,150),1,0xffc840,90,3.5,.6);
 }
 function setWE(m,c,i){if(m.wemW!==m.wR){m.wem=[];m.wemW=m.wR;for(const w of[m.wR,m.wL])if(w)w.traverse(o=>{if(o.material&&!Array.isArray(o.material)&&o.material.emissive){o.material=o.material.clone();o.material.userData.e0=o.material.emissive.clone();m.wem.push(o.material)}})}
@@ -2040,7 +2066,7 @@ function removeCorpses(){for(const c of CORPSE)removeEnemyModel(c.e);CORPSE=[]}
 /* ================= FLOW ================= */
 let PMODEL=null,titleBoss=null;
 function clearEntities(){ultClear();G.camZ=1;for(const e of E){clearTg(e);removeEnemyModel(e)}for(const c of CORPSE)removeEnemyModel(c.e);CORPSE=[];PR.forEach(killProj);HZ.forEach(killHz);E=[];PR=[];HZ=[];for(const f of FX){fxRoot.remove(f.m);f.m.material.dispose();if(f.own)f.own.dispose()}FX=[];NUM=[];PARTS.length=0;if(PMODEL)scene.remove(PMODEL.root);P=null;if(titleBoss){scene.remove(titleBoss.root);titleBoss=null}}
-function startStage(i){
+function startStage(i){{const gb=document.querySelector('[data-a="guard"]');if(gb)gb.textContent=G.weapon==='spear'?'氣刃':'防'}
  clearEntities();
  G.stage=i;G.scene='play';G.paused=false;G.boss=null;P=newPlayer();
  const th=STAGES[i].th??i;if(curTheme!==th)buildWorld(th);if(th===2)GRADE.uniforms.uTint.value.set(...(i===3?[1.12,.9,.9]:[1.02,.96,1.06]));G.seen=G.seen||{};
@@ -2125,8 +2151,9 @@ function setT(id,t){if(HUDC[id]!==t){HUDC[id]=t;$(id).textContent=t}}
 function hud(dt){if(!P)return;
  setW('hpF',P.hp/P.maxhp);setT('hpT',Math.ceil(Math.max(0,P.hp))+' / '+P.maxhp);
  setW('kiF',Math.max(0,P.ki)/P.maxki);setW('kiR',(Math.max(0,P.ki)+(P.pulseWin>0?P.pulseAmt:0))/P.maxki);$('kiBar').classList.toggle('neg',P.ki<=0);
+ {const on=G.weapon==='spear',b=$('sgBar');if(b.style.display!==(on?'':'none'))b.style.display=on?'':'none';if(on){setW('sgF',P.sg/100);const c=['#e8e8e8','#ff8a1e','#3dff6a','#ff2030'][P.sl];const f=$('sgF');if(f.style.background!==c)f.style.background=c;b.style.color=c;b.classList.toggle('full',P.sg>=100);setT('sgT','氣刃'+['','・橘','・綠','・紅'][P.sl]+(P.sg>=100?'・滿':''))}}
  setW('buF',P.burst/100);const rdy=P.burst>=100;$('hud').classList.toggle('ready',rdy);$('skillB').classList.toggle('ready',rdy);
- setT('heals',String(P.heals));setT('healN',String(P.heals));{const bs=[];if(G.bAtk>0)bs.push('攻↑'+Math.ceil(G.bAtk)+'s');if(G.bSpd>0)bs.push('速↑'+Math.ceil(G.bSpd)+'s');if(G.perm)bs.push('平安符+'+Math.round(G.perm*100)+'%');setT('buffT',(P.state==='ult'?'武技發動中':P.armor>0?'霸體・爆氣 '+Math.ceil(P.armor)+'s':P.buff>0?'爆氣 '+Math.ceil(P.buff)+'s':rdy?'武技可爆發！':'')+(bs.length?' '+bs.join(' '):''))}
+ setT('heals',String(P.heals));setT('healN',String(P.heals));{const bs=[];if(G.bAtk>0)bs.push('攻↑'+Math.ceil(G.bAtk)+'s');if(G.bSpd>0)bs.push('速↑'+Math.ceil(G.bSpd)+'s');if(G.perm)bs.push('平安符+'+Math.round(G.perm*100)+'%');setT('buffT',(P.oni>0&&G.weapon==='dual'?'鬼人化 '+Math.ceil(P.oni)+'s ':'')+(P.fSpd>0&&G.weapon==='fruit'?'疾風 '+Math.ceil(P.fSpd)+'s ':'')+(P.state==='ult'?'武技發動中':P.armor>0?'霸體・爆氣 '+Math.ceil(P.armor)+'s':P.buff>0?'爆氣 '+Math.ceil(P.buff)+'s':rdy?'武技可爆發！':'')+(bs.length?' '+bs.join(' '):''))}
  const b=G.boss;if(b){const r=Math.max(0,b.hp/b.maxhp);bhpShown=Math.max(r,bhpShown-dt*.25);setW('bhpF',r);setW('bhpD',bhpShown);setW('bkiF',Math.max(0,b.ki)/b.maxki)}}
 
 /* ================= UI ================= */
@@ -2187,7 +2214,7 @@ function renderHelp(){const hk=$('helpKeys');hk.textContent='';const add=(box,k,
  add(hk,[BIND.up,BIND.left,BIND.down,BIND.right].map(keyName).join(' ')+' / 方向鍵','移動');add(hk,keyName(BIND.light)+' / 滑鼠左鍵','輕攻擊');add(hk,keyName(BIND.heavy)+' / 滑鼠右鍵','重攻擊');
  for(const a of['dodge','guard','counter','pulse','skill','heal','lock'])add(hk,keyName(BIND[a]),BINDN[a]);add(hk,'滑鼠移動','轉視角（點一下畫面鎖定滑鼠）');add(hk,'Z / C','鍵盤轉視角');add(hk,'Esc / P','暫停、設定');
  const ht=$('helpTouch');ht.textContent='';const tb=(lab,bg,t,img)=>{const r=document.createElement('div');r.className='mrow';const b=document.createElement('span');b.className='mb';b.textContent=lab;b.style.backgroundColor=bg;if(img){b.style.backgroundImage=`url(${img})`;b.textContent=''}const sp=document.createElement('span');sp.textContent=t;r.append(b,sp);ht.append(r)};
- tb('搖桿','rgba(80,70,60,.9)','左半邊畫面按住拖曳：移動');tb('輕','#b0141c','輕攻擊，連按可連段');tb('重','#3a2a20','重攻擊');tb('閃','#2a5bd7','閃避（有無敵時間）');tb('防','#3a2a20','防禦（按住）');tb('反','#a01a1a','反擊：王頭上出現紅色「爆」時按');tb('殘心','#1e8cc8','攻擊後冒藍光時按，拿回氣力');tb('武技','#e09a12','金色量表滿了按，發動大招');tb('鎖定','#c83c3c','鎖定／解除最近的敵人');tb('','#3a2a20','右上角：吃滷肉飯補血',HEALICO);tb('Ⅱ','#3a2a20','暫停、操作說明、設定');tb('拖曳','rgba(80,70,60,.9)','右半邊空白處拖曳：轉視角')}
+ tb('搖桿','rgba(80,70,60,.9)','左半邊畫面按住拖曳：移動');tb('輕','#b0141c','輕攻擊，連按可連段');tb('重','#3a2a20','重攻擊');tb('閃','#2a5bd7','閃避（有無敵時間）');tb('防','#3a2a20','防禦（按住）；長槍這顆變成「氣刃」：氣刃斬');tb('反','#a01a1a','反擊：王頭上出現紅色「爆」時按');tb('殘心','#1e8cc8','攻擊後冒藍光時按，拿回氣力');tb('武技','#e09a12','金色量表滿了按，發動大招');tb('鎖定','#c83c3c','鎖定／解除最近的敵人');tb('','#3a2a20','右上角：吃滷肉飯補血',HEALICO);tb('Ⅱ','#3a2a20','暫停、操作說明、設定');tb('拖曳','rgba(80,70,60,.9)','右半邊空白處拖曳：轉視角')}
 function renderBinds(){const box=$('bindList');box.textContent='';for(const a in BIND0){const r=document.createElement('div');r.className='krow';const b=document.createElement('button');b.className='kbtn'+(bindWait===a?' wait':'');b.textContent=bindWait===a?'請按鍵…':keyName(BIND[a]);b.onclick=()=>{bindWait=bindWait===a?null:a;renderBinds()};const sp=document.createElement('span');sp.textContent=BINDN[a];r.append(b,sp);box.append(r)}}
 function keysHint(){$('keys').textContent=`${[BIND.up,BIND.left,BIND.down,BIND.right].map(keyName).join('')} 移動｜${keyName(BIND.light)}／左鍵 輕攻擊｜${keyName(BIND.heavy)}／右鍵 重攻擊｜${keyName(BIND.dodge)} 閃避｜${keyName(BIND.guard)} 防禦｜${keyName(BIND.counter)} 反擊｜${keyName(BIND.pulse)} 殘心｜${keyName(BIND.skill)} 武技｜${keyName(BIND.heal)} 補血｜${keyName(BIND.lock)} 鎖定｜Esc 暫停・設定`;$('healK').textContent=touchy?'':'（'+keyName(BIND.heal)+'）'}
 const SL=[['sSens','sens',v=>v.toFixed(1)+'×'],['sVol','vol',v=>Math.round(v*100)],['sMus','mus',v=>Math.round(v*100)],['sSfx','sfx',v=>Math.round(v*100)],['sBtn','btn',v=>Math.round(v*100)+'%'],['sAlpha','alpha',v=>Math.round(v*100)+'%']];
@@ -2252,7 +2279,7 @@ function boot(data){
  requestAnimationFrame(t=>{last=t;frame(t)});
  window.claude?.hot?.snapshot?.(()=>({stage:G.stage,weapon:G.weapon,bonus:G.bonus,scene:G.scene==='upgrade'?'title':G.scene}));
 }
-window.__G=G;window.__startAtk=k=>startAtk(k);window.__dbg={th:()=>({pm:!!PMODEL,par:!!(PMODEL&&PMODEL.root.parent),TH:!!TH,pos:PMODEL?PMODEL.root.position.toArray():null,cam:camera.position.toArray()}),lowQ:()=>{if(HQ)toggleQ()},picksPos:()=>PICK.map(q=>({x:q.x,y:q.y})),get lock(){return lockOn},setLock:b=>setLock(b),get camYaw(){return camYaw},tick:r=>frame(performance.now(),r),picks:()=>PICK.map(q=>q.it.k),door:()=>DOOR,skip:()=>skipCut(),cutStep:(n,dt=1/30)=>{for(let i=0;i<n;i++){if(G.scene!=="cut")break;G.time+=dt;updCut(dt);updFx(dt);updParts(dt);updGlow(dt);for(const e of E)if(!e.dead)animEnemy(e,dt);updCam(dt)}},get CUT(){return CUT},trans:(to)=>{startTrans(G.boss,to)},info:()=>({calls:renderer.info.render.calls,tris:renderer.info.render.triangles,geo:renderer.info.memory.geometries,tex:renderer.info.memory.textures}),attack:(e,a)=>startEAtk(e,a,1,false),kill:e=>killE(e),step:(n,dt=1/60)=>{for(let i=0;i<n;i++){for(const k in act)act[k]-=dt;if(G.hitstop>0){G.hitstop-=dt;continue}update(dt);updFx(dt);updParts(dt);updGlow(dt);if(P&&P.mdl)animPlayer(dt);for(const e of E)if(!e.dead)animEnemy(e,dt);for(const c of CORPSE)animCorpse(c,dt);CORPSE=CORPSE.filter(c=>!c.done);updCam(dt)}},ult:()=>startUlt(),get PM(){return PMODEL},act:k=>{act[k]=.25},get E(){return E},get P(){return P},spawnBoss:()=>{for(const e of E){if(!e.dead)killE(e)}},start:(w,i)=>{G.weapon=w;startStage(i)},info:()=>renderer.info.render,scene,get composer(){return composer},get bloom(){return bloom},get gtao(){return gtao},sun,camera,renderer};
+window.__G=G;window.__startAtk=k=>startAtk(k);window.__dbg={cok:()=>counterOK(E.find(e=>!e.dead),false),th:()=>({pm:!!PMODEL,par:!!(PMODEL&&PMODEL.root.parent),TH:!!TH,pos:PMODEL?PMODEL.root.position.toArray():null,cam:camera.position.toArray()}),lowQ:()=>{if(HQ)toggleQ()},picksPos:()=>PICK.map(q=>({x:q.x,y:q.y})),get lock(){return lockOn},setLock:b=>setLock(b),get camYaw(){return camYaw},tick:r=>frame(performance.now(),r),picks:()=>PICK.map(q=>q.it.k),door:()=>DOOR,skip:()=>skipCut(),cutStep:(n,dt=1/30)=>{for(let i=0;i<n;i++){if(G.scene!=="cut")break;G.time+=dt;updCut(dt);updFx(dt);updParts(dt);updGlow(dt);for(const e of E)if(!e.dead)animEnemy(e,dt);updCam(dt)}},get CUT(){return CUT},trans:(to)=>{startTrans(G.boss,to)},info:()=>({calls:renderer.info.render.calls,tris:renderer.info.render.triangles,geo:renderer.info.memory.geometries,tex:renderer.info.memory.textures}),attack:(e,a)=>startEAtk(e,a,1,false),kill:e=>killE(e),step:(n,dt=1/60)=>{for(let i=0;i<n;i++){for(const k in act)act[k]-=dt;if(G.hitstop>0){G.hitstop-=dt;continue}update(dt);updFx(dt);updParts(dt);updGlow(dt);if(P&&P.mdl)animPlayer(dt);for(const e of E)if(!e.dead)animEnemy(e,dt);for(const c of CORPSE)animCorpse(c,dt);CORPSE=CORPSE.filter(c=>!c.done);updCam(dt)}},ult:()=>startUlt(),get PM(){return PMODEL},act:k=>{act[k]=.25},get E(){return E},get P(){return P},spawnBoss:()=>{for(const e of E){if(!e.dead)killE(e)}},start:(w,i)=>{G.weapon=w;startStage(i)},info:()=>renderer.info.render,scene,get composer(){return composer},get bloom(){return bloom},get gtao(){return gtao},sun,camera,renderer};
 const boot0=d=>{loadAssets((a,b)=>{$('loadMsg').textContent=`正在載入寫實素材……${Math.round(a/b*100)}%`}).then(()=>boot(d)).catch(err=>{$('loadMsg').textContent='載入失敗：'+err.message;console.error(err)})};
 try{window.claude?.hot?.ready?window.claude.hot.ready(boot0):boot0(window.claude?.hot?.data??{})}catch(err){$('loadMsg').textContent='載入失敗：'+err.message;throw err}
 }
