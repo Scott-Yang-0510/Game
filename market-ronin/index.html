@@ -429,7 +429,7 @@ const THEMES=[
   goods:[{k:'sph',c:['#6fae3f','#8cc152','#4e8a26'],s:[.09,.13]},{k:'sph',c:['#f2a33a','#e8582f','#f4d03f','#b83227'],s:[.05,.08]},{k:'egg',c:['#f3e7d3','#d9b48a'],s:[.03,.035]},{k:'box',c:['#f6f2e6'],s:[.07,.09]},{k:'cyl',c:['#4a7a2c','#e8e0c8'],s:[.03,.05]},{k:'cone',c:['#d9c58a','#b89b5a'],s:[.05,.08]}],lights:0},
  {fog:0x9fb2b8,fogN:14,fogF:42,hemi:[0xbcd6e6,0x4a5560,.7],sun:[0xe4f0ff,1.8,[5,15,-6]],exp:1.0,env:.8,aw:[['#c8161d','#f4efe4'],['#1d4fa8','#f4efe4'],['#e8a020','#f4efe4']],sign:['溫體豬肉','海產','現殺土雞','魚丸','滷味','白蝦','虱目魚','牛肉','鴨肉','花枝','蛤蜊','豬腳','鹹魚','排骨'],signC:['#f4efe4','#c8161d'],
   goods:[{k:'box',c:['#e39a9a','#d47c7c','#f0c0b8'],s:[.08,.12]},{k:'fish',c:['#a9bcc8','#c8d6de','#7f98a8'],s:[.12,.16]},{k:'sph',c:['#f4e8d8','#e9d0b0'],s:[.08,.11]},{k:'sph',c:['#f5f5f0'],s:[.025,.035]},{k:'box',c:['#6b3b1f','#8a4f28'],s:[.06,.09]},{k:'sph',c:['#f08a6a','#f6a08a'],s:[.025,.04]}],lights:1},
- {fog:0x1a1424,fogN:10,fogF:36,hemi:[0x48406a,0x201818,.35],sun:[0x8fa8ff,.5,[6,14,8]],exp:1.15,env:.35,aw:[['#c8161d','#ffd23f'],['#7b2cbf','#f4efe4'],['#1d4fa8','#ffd23f']],sign:['臭豆腐','大雞排','珍珠奶茶','全部一百','烤香腸','套圈圈','蚵仔煎','地瓜球','滷肉飯','射氣球','車輪餅','鹹酥雞','冬瓜茶','烤玉米'],signC:['#1b1512','#ffd23f'],
+ {fog:0x2a2236,fogN:12,fogF:40,hemi:[0x6a609a,0x302624,.7],sun:[0x9fb4ff,.8,[6,14,8]],exp:1.4,env:.5,aw:[['#c8161d','#ffd23f'],['#7b2cbf','#f4efe4'],['#1d4fa8','#ffd23f']],sign:['臭豆腐','大雞排','珍珠奶茶','全部一百','烤香腸','套圈圈','蚵仔煎','地瓜球','滷肉飯','射氣球','車輪餅','鹹酥雞','冬瓜茶','烤玉米'],signC:['#1b1512','#ffd23f'],
   goods:[{k:'box',c:['#8a5a2b','#a8703a'],s:[.05,.07]},{k:'flat',c:['#c98a2e','#d9a040'],s:[.14,.18]},{k:'cyl',c:['#c9a77c','#3a2a20','#f4efe4'],s:[.04,.05]},{k:'box',c:['#e74c3c','#f1c40f','#3498db','#9b59b6'],s:[.06,.1]},{k:'cyl',c:['#b9413a','#c8513a'],s:[.025,.03]},{k:'sph',c:['#f1c40f','#e67e22','#e74c3c'],s:[.04,.06]}],lights:2},
 ];
 const STAGES=[
@@ -612,6 +612,13 @@ addEventListener('keydown',e=>{initAudio();if(G.scene==='cut'){if(['Escape','Ent
 addEventListener('keyup',e=>{keys[e.code]=false});addEventListener('mouseup',e=>{if(e.button===2)mouseHeavy=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;touchGuard=false;mouseHeavy=false;touchHeavy=false});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
+// iOS: block pinch / double-tap zoom and the long-press loupe while playing
+for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1||!e.target.closest('.scr'))e.preventDefault()},{passive:false});
+{let lastT=0;document.addEventListener('touchend',e=>{const n=performance.now();if(n-lastT<380&&!e.target.closest('.scr,#topBtns,#skipB,input,select'))e.preventDefault();lastT=n},{passive:false})}
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchstart',e=>{if(e.touches.length>1&&!e.target.closest('.scr'))e.preventDefault()},{passive:false});
+if(window.visualViewport){const vvFix=()=>{if(visualViewport.scale>1.01&&G.scene==='play'){toast('畫面被放大了：請用兩指捏回原尺寸，或改用「加入主畫面」開啟',3500)}};visualViewport.addEventListener('resize',vvFix)}
 const drag={id:null,x:0};
 cv.addEventListener('pointerdown',e=>{initAudio();if(G.scene!=='play')return;
  if(e.pointerType==='mouse'){if(!document.pointerLockElement&&!touchy){try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(_){}}if(e.button===0)press('light');if(e.button===2){press('heavy');mouseHeavy=true}if(e.button===1)toggleLock();return}
@@ -1135,7 +1142,7 @@ function startAtk(kind){
 function updAtk(dt){
  const p=P,a=p.atk;if(p.__freeze!=null){p.t=p.__freeze;return}
  if(a.chgOK&&a.hi===0){const hp=a.hits[0]*.78;if(p.t>=hp){if(heavyHeld()&&a.chg<1.4){p.t=hp;a.chg+=dt;const q=Math.min(1,a.chg/1.1);if(use('dodge')){p.ki-=0;return startDodge(moveVec())}
-    if(G.weapon==='hammer'){const mv=moveVec(),mg=Math.hypot(mv.x,mv.y);if(mg>.15){const v=430*.5;p.x+=mv.x*v*dt;p.y+=mv.y*v*dt;p.moving=true;p.spd=v}else{p.moving=false;p.spd=0}}
+    {const mv=moveVec(),mg=Math.hypot(mv.x,mv.y);if(mg>.15){const v=430*.5;p.x+=mv.x*v*dt;p.y+=mv.y*v*dt;p.moving=true;p.spd=v}else{p.moving=false;p.spd=0}}
     const tg=nearestE(a.k==='lob'?1100:520);if(tg)p.ang=turn(p.ang,Math.atan2(tg.y-p.y,tg.x-p.x),dt*6);
     if(Math.random()<dt*(10+30*q)){const an=rand(0,TAU),r=rand(60,110);glow(p.x+Math.cos(an)*r,p.y+Math.sin(an)*r,rand(40,150),2,q>=1?0xffd23f:0xffb070,-260,5,.35)}
     if(a.chg>.25&&!a.c1){a.c1=1;sfx('glint')}if(q>=1&&!a.c2){a.c2=1;pop(p.x,p.y,200,'蓄滿！','#ffd23f',24);ring(p.x,p.y,10,140,.35,0xffd23f,6);sfx('glintR');p.flash=.15}
@@ -1696,7 +1703,7 @@ function animCorpse(c,dt){c.t+=dt;const e=c.e,m=e.m,T=e.d.boss?2.1:1.2,fx=m.fx||
 
 /* boss tuning: stages 1-3 hp x1.3, move x1.5, attack speed x1.2; final boss hp x2, everything x1.5 */
 (function(){const sc=(d,hp,mv,as,all)=>{d.hp=Math.round(d.hp*hp);d.speed*=mv;d.cd=d.cd.map(v=>v/as);for(const L of[d.atks,d.atks2])if(L)for(const a of L){if(a.k==='twerk')continue;a.wind/=as;a.rec/=as;if(all&&a.k==='dash'){a.dspd*=all;a.act/=all}if(all&&a.pspd)a.pspd*=1.25}};
- for(const k of['lvbag','slipper','speaker'])sc(DEF[k],1.3,1.5,1.2,0);for(const k of['truck','truck2','uncleB'])sc(DEF[k],2,1.5,1.5,1.5)})();
+ for(const k of['lvbag','slipper','speaker'])sc(DEF[k],1.3,1.5,1.2,0);for(const k of['truck','truck2','uncleB'])sc(DEF[k],1.7,1.5,1.5,1.5)})();
 /* ================= BOSS 4: 阿伯 & 絕命發財車 ================= */
 function texTank(){return ctex(256,256,(g,w,h)=>{g.fillStyle='#f1eee4';g.fillRect(0,0,w,h);grain(g,w,h,10);for(let y=0;y<h;y+=3){g.fillStyle='rgba(0,0,0,.025)';g.fillRect(0,y,w,1)}blots(g,w,h,7,'rgba(214,184,90,.35)',14,40);blots(g,w,h,3,'rgba(150,120,60,.25)',8,18)})}
 function texMold(){return ctex(256,256,(g,w,h)=>{g.fillStyle='#e9e4cf';g.fillRect(0,0,w,h);grain(g,w,h,14);blots(g,w,h,22,'rgba(70,120,40,.6)',6,26);blots(g,w,h,10,'rgba(40,60,20,.5)',4,14);blots(g,w,h,8,'rgba(190,160,60,.45)',10,30)})}
