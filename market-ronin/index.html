@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>菜市仔浪人</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="icon" type="image/png" href="assets/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="菜市仔浪人">
+<meta name="theme-color" content="#15110e">
 <meta name="claude:search" content="台灣傳統菜市場 3D 魂系動作遊戲：輕重攻擊、閃避、防禦、反擊、殘心回氣與武技爆發，武技後有 3 秒霸體。有操作說明、可改按鍵、靈敏度、音量與遊戲節奏的設定；打擊音效與太鼓戰鬥配樂。夜市街景有霓虹直立招牌、機車、冷氣機與電線桿，王出招前會閃光預警，動作依重力計算。武器有釣魚竿、西瓜刀、水果、古早秤砣；釣魚竿武技會釣出巨大吳郭魚咬住王。三個怪王是台灣LV茄芷袋、藍白拖大將軍、俗俗賣大聲公。支援電腦與手機橫向。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -90,6 +98,18 @@ body.touch #bossHud{left:calc(var(--s)*3.6 + var(--sl));right:calc(var(--s)*4.3 
 #title .btn{background:linear-gradient(90deg,rgba(120,10,10,0),rgba(150,16,12,.75) 20%,rgba(150,16,12,.75) 80%,rgba(120,10,10,0));color:#ffe8b8;font-family:"Noto Serif TC",serif;letter-spacing:.4em;box-shadow:none;border-radius:0;border-top:1px solid rgba(255,200,120,.55);border-bottom:1px solid rgba(255,200,120,.55);min-height:40px;padding:6px 24px}
 #title .btn.alt{background:linear-gradient(90deg,rgba(0,0,0,0),rgba(20,10,8,.6) 20%,rgba(20,10,8,.6) 80%,rgba(0,0,0,0));color:#e9d6bf;border-color:rgba(255,200,120,.25)}
 #title .btn:active{transform:scale(.98)}
+#pwa h2{margin:0}
+.pwaWhy{margin:0;max-width:600px;text-align:center;font-size:clamp(12px,3.4vh,15px);color:#ffe6c8;line-height:1.5}
+#pwaSteps{margin:0;max-width:600px;padding-left:1.6em;font-size:clamp(13px,3.8vh,17px);line-height:1.6;text-align:left}
+#pwaSteps li{margin:.25em 0}#pwaSteps b{color:#ffd23f}
+.shareI{display:inline-block;width:1.1em;height:1.25em;vertical-align:-.2em;border:2px solid #9fd2ff;border-top:0;border-radius:2px;position:relative;margin:0 .15em}
+.shareI:before{content:"";position:absolute;left:50%;top:-.45em;width:2px;height:.9em;background:#9fd2ff;transform:translateX(-50%)}
+.shareI:after{content:"";position:absolute;left:50%;top:-.5em;width:.38em;height:.38em;border-left:2px solid #9fd2ff;border-top:2px solid #9fd2ff;transform:translateX(-50%) rotate(45deg)}
+#rot{position:fixed;inset:0;z-index:200;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#15110e;color:#fff1dc;text-align:center;padding:20px;font-size:17px}
+#rot b{font-size:22px}#rot .rtip{font-size:13px;color:#e8c27a;margin-top:14px}
+#rot .rph{width:46px;height:78px;border:4px solid #ffd23f;border-radius:10px;animation:rph 1.8s ease-in-out infinite}
+@keyframes rph{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+body.portrait #rot{display:flex}body.pwaOpen #rot{display:none}#rot .rtip{font:700 14px 'Noto Sans TC',sans-serif;min-height:38px;padding:6px 16px}
 #embers{position:absolute!important;inset:0;overflow:hidden;pointer-events:none;z-index:0!important}
 #embers i{position:absolute;bottom:-10px;width:4px;height:4px;border-radius:50%;background:#ffb040;box-shadow:0 0 8px 2px rgba(255,110,30,.9);animation:emb linear infinite;opacity:0}
 @keyframes emb{0%{transform:translate(0,0);opacity:0}10%{opacity:1}80%{opacity:.8}100%{transform:translate(var(--dx),-105vh);opacity:0}}
@@ -122,7 +142,7 @@ details.help b{color:var(--yel)}
 #rotate{position:fixed;inset:0;z-index:50;background:#15110e;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-size:20px;font-weight:900;text-align:center;padding:20px}
 #rotate i{width:70px;height:110px;border:5px solid var(--yel);border-radius:12px;animation:rot 1.6s infinite ease-in-out}
 @keyframes rot{0%,30%{transform:none}70%,100%{transform:rotate(-90deg)}}
-@media (orientation:portrait) and (pointer:coarse){#rotate{display:flex}}
+
 @media (max-height:460px){.card p.d{display:none}.tnote.hideS{display:none}}
 @media (prefers-reduced-motion:reduce){#banner,#rotate i{transition:none;animation:none}}
 
@@ -201,9 +221,18 @@ body.cut #joyZone,body.cut #btns,body.cut #topBtns,body.cut #keys{display:none!i
   <div id="embers"></div>
   <div class="tlogo"><div class="tl1">菜市仔</div><div class="tl2">浪人</div><div class="tl3">MARKET&nbsp;RONIN</div><div class="tl4">― 菜籃之亂 ―</div></div>
   <p class="tnote hideS">天還沒亮，菜市場就被怪東西佔領了。拿起手邊的釣魚竿、西瓜刀、水果跟秤砣，把市場之王一個一個打回去！</p>
-  <div class="btns"><button class="btn" id="startB" disabled>載入中…</button><button class="btn alt" id="contB" hidden>繼續</button><button class="btn alt" id="setTB">設定</button></div>
+  <div class="btns"><button class="btn" id="startB" disabled>載入中…</button><button class="btn alt" id="contB" hidden>繼續</button><button class="btn alt" id="pwaB" hidden>📱 加到主畫面・全螢幕玩</button><button class="btn alt" id="setTB">設定</button></div>
   <p class="tnote" id="loadMsg">正在載入寫實素材……</p>
 </section>
+
+<section class="scr" id="pwa">
+  <h2>加到主畫面，全螢幕玩</h2>
+  <p class="pwaWhy">直接在瀏覽器玩，網址列和工具列會佔掉畫面，轉向時也可能跑版。<br>加到主畫面後從桌面圖示打開，就是全螢幕、不會跑掉。</p>
+  <ol id="pwaSteps"></ol>
+  <div class="btns"><button class="btn" id="pwaInst" hidden>一鍵安裝</button><button class="btn alt" id="pwaGo">先直接玩</button></div>
+</section>
+
+<div id="rot"><div class="rph"></div><b>請把手機轉成橫的</b><span>轉好之後畫面會自動調整</span><button class="btn alt rtip" id="rotTip">想要全螢幕？看「加到主畫面」教學</button></div>
 
 <section class="scr" id="select">
   <h2>選擇你的市場兵器</h2>
@@ -274,7 +303,6 @@ body.cut #joyZone,body.cut #btns,body.cut #topBtns,body.cut #keys{display:none!i
   <div class="btns"><button class="btn" id="home3B">再玩一次</button></div>
 </section>
 
-<div id="rotate"><i></i>請把手機橫過來玩</div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
@@ -2102,7 +2130,7 @@ function hud(dt){if(!P)return;
  const b=G.boss;if(b){const r=Math.max(0,b.hp/b.maxhp);bhpShown=Math.max(r,bhpShown-dt*.25);setW('bhpF',r);setW('bhpD',bhpShown);setW('bkiF',Math.max(0,b.ki)/b.maxki)}}
 
 /* ================= UI ================= */
-const SCR=['title','select','upgrade','pause','dead','end','help','settings'];
+const SCR=['title','pwa','select','upgrade','pause','dead','end','help','settings'];
 function show(id){for(const s of SCR)$(s).classList.toggle('on',s===id)}
 function iconShape(k,g){g.lineCap='round';const circ=(x,y,r)=>{g.beginPath();g.arc(x,y,r,0,TAU);g.fill()};
  switch(k){case'spear':g.strokeStyle='#2a1a10';g.lineWidth=6;g.beginPath();g.moveTo(-22,0);g.lineTo(150,0);g.stroke();g.strokeStyle='#b48a5a';g.lineWidth=9;g.beginPath();g.moveTo(-22,0);g.lineTo(10,0);g.stroke();g.fillStyle='#9aa3ad';circ(20,8,8);g.strokeStyle='#ddd';g.lineWidth=1;g.beginPath();g.moveTo(150,0);g.quadraticCurveTo(158,14,152,26);g.stroke();break;
@@ -2127,7 +2155,25 @@ function titleGrade(){GRADE.uniforms.uTint.value.set(1.4,.8,.66);GRADE.uniforms.
 function titleHero(){try{if(!ASSET.hero)return;if(!PMODEL)PMODEL=buildPlayer();attachWeapon(PMODEL,G.weapon);PMODEL.ps=null;PMODEL.root.scale.setScalar(1);if(!PMODEL.root.parent)scene.add(PMODEL.root);TH={x:W/2,y:H/2,z:0,ang:Math.atan2(TBY,TBX),state:'idle',moving:false,spd:0,flash:0,buff:0,armor:0,dead:false,deadT:0,t:0,atk:{},stance:'mid',mdl:PMODEL}}catch(err){console.warn(err)}}
 {const eb=document.getElementById('embers');if(eb)for(let i=0;i<42;i++){const d=document.createElement('i');d.style.left=(Math.random()*100)+'%';d.style.setProperty('--dx',(Math.random()*160-60)+'px');d.style.animationDuration=(6+Math.random()*8)+'s';d.style.animationDelay=(-Math.random()*14)+'s';const z=.5+Math.random()*1.3;d.style.width=d.style.height=(3*z)+'px';eb.appendChild(d)}}
 function toTitle(){G.scene='title';G.paused=false;clearEntities();G.boss=null;document.body.classList.remove('playing');if(curTheme!==2)buildWorld(2);titleGrade();titleBoss=MODELS.lvbag();titleBoss.root.position.set((W/2+TBX)*S,0,(H/2+TBY)*S);titleBoss.root.scale.setScalar(2.7);scene.add(titleBoss.root);titleHero();$('contB').hidden=!(G.stage>0);$('contB').textContent='繼續 '+STAGES[G.stage].name.split('・')[0];show('title')}
-$('startB').onclick=()=>{initAudio();if(touchy){try{const r=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(r&&r.then)r.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}catch(e){}}openHelp('select')};
+const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),ANDR=/Android/i.test(UA),INAPP=/\bLine\/|FBAN|FBAV|Instagram|MicroMessenger/i.test(UA),FRAMED=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+const STANDALONE=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
+let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('pwaInst').hidden=false});
+const SH='<svg viewBox="0 0 24 24" width="1.15em" height="1.15em" style="vertical-align:-.2em;margin:0 .1em" fill="none" stroke="#9fd2ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5"/><path d="M8 10H6v10h12V10h-2"/></svg>';
+function pwaSteps(){if(FRAMED)return['現在是在別的網頁裡面開的遊戲，沒辦法加到主畫面。','請用遊戲自己的網址（GitHub 那個）開啟，再照教學加到主畫面。'];
+ const L=[];
+ if(INAPP)L.push(IOS?'你現在是在 <b>LINE（或其他 App）裡面</b>開的，這裡不能加到主畫面。先點右下角的 '+SH+' 或「⋯」，選<b>「在 Safari 中開啟」</b>。':'你現在是在 <b>LINE（或其他 App）裡面</b>開的，這裡不能加到主畫面。先點右上角「⋮」，選<b>「用預設瀏覽器開啟」</b>（或「以其他應用程式開啟」→ Chrome）。');
+ if(IOS){if(/CriOS/.test(UA))L.push('點網址列右邊的分享按鈕 '+SH+'。');else L.push('點 Safari 下方工具列中間的<b>分享按鈕</b> '+SH+'（新版 Safari 可能要先點右下「⋯」）。');
+  L.push('往下滑，點<b>「加入主畫面」</b>。','右上角點<b>「加入」</b>。','回到手機桌面，點<b>「菜市仔浪人」</b>圖示開始玩，手機<b>橫著拿</b>就是全螢幕。')}
+ else if(ANDR){L.push(instEv?'直接點下面的<b>「一鍵安裝」</b>；沒有反應的話照下面步驟：':'用 <b>Chrome</b> 開啟這個網址。','點右上角<b>「⋮」</b>。','選<b>「加到主畫面」</b>或<b>「安裝應用程式」</b>，再按「安裝／新增」。','回到桌面，點<b>「菜市仔浪人」</b>圖示開始玩，會自動橫向全螢幕。')}
+ else L.push('在手機上打開這個網址，就會顯示對應的加到主畫面教學。','電腦版直接玩就好，按 F11 可以全螢幕。');
+ return L}
+let pwaNext=null;function openPwa(next){pwaNext=next||null;$('pwaSteps').innerHTML=pwaSteps().map(t=>'<li>'+t+'</li>').join('');$('pwaInst').hidden=!instEv||IOS||FRAMED;$('pwaGo').textContent=next?'先直接玩':'返回';try{localStorage.setItem('mr_pwa_seen','1')}catch(e){}show('pwa')}
+$('pwaB').hidden=!(touchy&&!STANDALONE()&&!FRAMED);$('pwaB').onclick=()=>openPwa();
+$('rotTip').hidden=!(touchy&&!STANDALONE()&&!FRAMED);$('rotTip').onclick=()=>{document.body.classList.add('pwaOpen');openPwa()};
+$('pwaInst').onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;$('pwaInst').hidden=true};
+$('pwaGo').onclick=()=>{document.body.classList.remove('pwaOpen');if(pwaNext){const f=pwaNext;pwaNext=null;f()}else show('title')};
+$('startB').onclick=()=>{let seen=false;try{seen=!!localStorage.getItem('mr_pwa_seen')}catch(e){}if(touchy&&!STANDALONE()&&!FRAMED&&!seen){initAudio();return openPwa(startGo)}startGo()};
+function startGo(){initAudio();if(touchy){try{const r=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(r&&r.then)r.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}catch(e){}}openHelp('select')};
 let helpRet='select',setRet='title';
 function openHelp(ret){helpRet=ret;renderHelp();$('helpGo').textContent=ret==='select'?'開始選武器':'返回';show('help')}
 function openSet(ret){setRet=ret;bindWait=null;syncSetUI();renderBinds();show('settings')}
@@ -2159,7 +2205,10 @@ addEventListener('visibilitychange',()=>{if(document.hidden&&G.scene==='play'&&!
 
 /* ================= RESIZE / LOOP ================= */
 function resize(){const w=innerWidth,h=innerHeight;const pr=Math.min(window.devicePixelRatio||1,HQ?(touchy?1.5:1.75):(touchy?1.25:1));renderer.setPixelRatio(pr);renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<1.6?58:50;camera.updateProjectionMatrix();if(composer){composer.setPixelRatio(pr);composer.setSize(w,h);if(gtao)gtao.setSize(w,h)}ODPR=Math.min(2,window.devicePixelRatio||1);OW=w;OH=h;ov.width=Math.round(w*ODPR);ov.height=Math.round(h*ODPR)}
-addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,250));
+let LW=0,LH=0;function chkOri(){const por=touchy&&innerHeight>innerWidth*1.05;document.body.classList.toggle('portrait',por);if(por&&G.scene==='play'&&!G.paused)togglePause()}
+function reflow(){try{window.scrollTo(0,0)}catch(e){}LW=innerWidth;LH=innerHeight;resize();chkOri()}
+addEventListener('resize',reflow);addEventListener('orientationchange',()=>{for(const t of[60,200,450,900,1600])setTimeout(reflow,t)});
+if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',()=>{for(const t of[60,300,900])setTimeout(reflow,t)});
 if(window.visualViewport)visualViewport.addEventListener('resize',resize);
 function update(dt){if(G.transPending){runTrans();return}updPicks(dt);updDoor(dt);if(G.bAtk>0)G.bAtk-=dt;if(G.bSpd>0)G.bSpd-=dt;
  G.time+=dt;G.play+=dt;
@@ -2173,6 +2222,7 @@ let last=performance.now();
 function frame(now,man){
  if(!man)requestAnimationFrame(frame);
  if(window.__manual&&!man){last=now;return}
+ if(innerWidth!==LW||innerHeight!==LH)reflow();
  const rdt=man?man:Math.min(.05,(now-last)/1000);last=now;
  for(const k in act)act[k]-=rdt;
  const gs=G.gs=(P&&P.state==='ult')?1:.75,gdt=rdt*gs;let dt=gdt;
