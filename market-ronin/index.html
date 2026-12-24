@@ -301,6 +301,12 @@ body.touch #statP{font-size:11px;line-height:1.38;min-width:170px;padding:6px 9p
 #hud .who{display:none!important}
 #hpWrap{margin-top:max(18px,calc(26px - var(--st)))!important}
 body.touch #hud .row{display:none!important}
+
+/* v15 ult ready cue */
+#wIco.pop{animation:wiPop .7s ease-out,wiR .9s ease-in-out .7s infinite}
+@keyframes wiPop{0%{transform:scale(1)}25%{transform:scale(1.45)}55%{transform:scale(.92)}100%{transform:scale(1)}}
+#wIco.rdy::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid #7dff8a;animation:wiRing 1.2s ease-out infinite;pointer-events:none}
+@keyframes wiRing{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.9);opacity:0}}
 </style>
 </head>
 <body>
@@ -912,6 +918,7 @@ function sfx(n,o){if(!AC)return;try{const w=G.weapon;switch(n){
  case'chgGo':{const lv=o&&o.lv||1;whoosh(90,600+lv*180,.34+lv*.05,.5+lv*.08,.8);nz({type:'lowpass',f:260,dur:.4,v:.22+lv*.08});if(lv===3)boom(.4);break}
  case'impact':{const lv=o&&o.lv||2;boom(.5+lv*.12);nz({type:'bandpass',f:480,q:.5,dur:.55,v:.55,rv:.5});metal(78,1.1,.07+lv*.02,.6);nz({type:'highpass',f:4000,f2:1200,dur:.3,v:.25,rv:.3});break}
  case'shout':{const t=AC.currentTime,x=AC.createOscillator();x.type='sawtooth';x.frequency.setValueAtTime(150,t);x.frequency.linearRampToValueAtTime(110,t+.4);const lf=AC.createOscillator(),lg=AC.createGain();lf.frequency.value=7;lg.gain.value=6;lf.connect(lg).connect(x.frequency);const f1=AC.createBiquadFilter();f1.type='bandpass';f1.Q.value=5;f1.frequency.setValueAtTime(500,t);f1.frequency.linearRampToValueAtTime(800,t+.3);const g=AC.createGain();env(g,t,.04,.5,.4);x.connect(f1).connect(g);send(g,.3);x.start(t);lf.start(t);x.stop(t+.5);lf.stop(t+.5);break}
+ case'ultRdy':horn(73,.5,.12,0,1);metal(880,.6,.06,.5,.05);os({f:440,f2:880,dur:.35,v:.07,w:'triangle',rv:.5,d:.05});break;
  case'glint':metal(2600,.4,.07,.5);break;case'glintR':metal(1400,.6,.12,.6);os({f:300,f2:200,dur:.3,v:.12,w:'sawtooth',lp:1200});break;
  case'dodge':whoosh(400,1600,.2,.3,1);nz({type:'lowpass',f:600,dur:.12,v:.15,d:.15});break;
  case'step':nz({type:'lowpass',f:400,dur:.05,v:.08});break;
@@ -2845,7 +2852,7 @@ let bSegF=0;function hud(dt){if(!P)return;flameTick(dt);statTick(dt);buffTick();
  setW('hpF',P.hp/P.maxhp);setT('hpT',Math.ceil(Math.max(0,P.hp))+' / '+P.maxhp);
  setW('kiF',Math.max(0,P.ki)/P.maxki);setW('kiR',(Math.max(0,P.ki)+(P.pulseWin>0?P.pulseAmt:0))/P.maxki);$('kiBar').classList.toggle('neg',P.ki<=0);
  {const on=G.weapon==='spear',b=$('sgBar');if(b.style.display!==(on?'':'none'))b.style.display=on?'':'none';if(on){const c=['#e8e8e8','#ff8a1e','#3dff6a','#ff2030'][P.sl];const f=$('sgF');f.style.setProperty('--p',(P.sg|0)+'%');f.style.setProperty('--c',c);b.style.color=c;b.classList.toggle('full',P.sg>=100)}}
- setW('buF',P.burst/100);const rdy=P.burst>=100;$('hud').classList.toggle('ready',rdy);$('skillB').classList.toggle('ready',rdy);$('wIco').classList.toggle('rdy',rdy&&P.state!=='ult');
+ setW('buF',P.burst/100);const rdy=P.burst>=100;$('hud').classList.toggle('ready',rdy);$('skillB').classList.toggle('ready',rdy);$('wIco').classList.toggle('rdy',rdy&&P.state!=='ult');{const on=rdy&&P.state!=='ult';if(on&&!hud.rdy0){topMsg(touchy?'武技可使用！點武器圖示發動':'武技可使用！按 '+keyName(BIND.skill)+' 或點武器圖示','#7dff8a');sfx('ultRdy');const w=$('wIco');w.classList.remove('pop');void w.offsetWidth;w.classList.add('pop')}hud.rdy0=on}
  setT('heals',String(P.heals));setT('healN',String(P.heals));{const bs=[];if(G.bAtk>0)bs.push('攻↑'+Math.ceil(G.bAtk)+'s');if(G.bSpd>0)bs.push('速↑'+Math.ceil(G.bSpd)+'s');if(G.bCrit>0)bs.push('爆↑'+Math.ceil(G.bCrit)+'s');for(const b of (G.tb||[]))bs.push(b.s+Math.ceil(b.t)+'s');if(G.perm)bs.push('平安符+'+Math.round(G.perm*100)+'%');setT('buffT',(P.oni>0&&G.weapon==='dual'?'鬼人化 '+Math.ceil(P.oni)+'s ':'')+(P.fSpd>0&&G.weapon==='fruit'?'疾風 '+Math.ceil(P.fSpd)+'s ':'')+(P.state==='ult'?'':P.armor>0?'霸體・爆氣 '+Math.ceil(P.armor)+'s':P.buff>0?'爆氣 '+Math.ceil(P.buff)+'s':'')+(bs.length?' '+bs.join(' '):''))}
  const b=G.boss;if(b){let r=Math.max(0,b.hp/b.maxhp);const fm=b.d.form||0;if(fm){const lo=[0,.8,.3,0][fm],hi=[0,1,.8,.3][fm];r=clamp((r-lo)/(hi-lo),0,1);if(fm!==bSegF){bSegF=fm;bhpShown=1;const C=['','#ffa040','#5cf080','#ff4a4a'],D=['','#b04a00','#127a2a','#8a0a10'],g=k=>`linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,0) 55%),linear-gradient(${C[k]},${D[k]})`;$('bhpF').style.background=g(fm);const u=$('bhpU');if(fm<3){u.style.display='block';u.style.background=g(fm+1)}else u.style.display='none'}}else if(bSegF){bSegF=0;$('bhpF').style.background='';$('bhpU').style.display='none'}bhpShown=Math.max(r,bhpShown-dt*.25);setW('bhpF',r);setW('bhpD',bhpShown);setW('bkiF',Math.max(0,b.ki)/b.maxki)}}
 
