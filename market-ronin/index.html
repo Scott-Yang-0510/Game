@@ -998,8 +998,9 @@ let HSH=null;function horn(f,dur,v,d,bend){const t=AC.currentTime+(d||0);if(!HSH
  for(const [m,dt,w] of [[1,-9,'sawtooth'],[1,8,'sawtooth'],[.5,0,'square'],[1.5,4,'sawtooth']]){const x=AC.createOscillator();x.type=w;x.frequency.setValueAtTime(f*m*(bend?1.12:1),t);x.frequency.exponentialRampToValueAtTime(f*m,t+.09);x.detune.value=dt;
   const vib=AC.createOscillator(),vg=AC.createGain();vib.frequency.value=7;vg.gain.value=f*m*.012;vib.connect(vg).connect(x.frequency);const xg=AC.createGain();xg.gain.value=m===1.5?.25:.5;x.connect(xg).connect(pre);x.start(t);x.stop(t+dur+.05);vib.start(t);vib.stop(t+dur+.05)}
  const s=AC.createBufferSource();s.buffer=NB;const sg=AC.createGain();sg.gain.value=.35;s.connect(sg).connect(pre);s.start(t);s.stop(t+dur)}
-/* charge: an exhaled 'haaa' - filtered noise only, no pitch */
-function breath(l){const d=.42+l*.1,v=.85+l*.25;nz({type:'bandpass',f:520+l*60,f2:380,q:1.1,a:.07,dur:d,v});nz({type:'bandpass',f:1250+l*120,f2:900,q:1.6,a:.09,dur:d*.9,v:v*.6});nz({type:'highpass',f:3200,a:.1,dur:d*.7,v:v*.1});if(l===3)nz({type:'lowpass',f:260,f2:120,a:.05,dur:.4,v:.5})}
+/* charge: soft exhale over a muffled low hum; each level is one semitone higher */
+function breath(l){const k=2**((l-1)/12),d=.42+l*.1,v=.52+l*.13,h=.095+l*.012;nz({type:'bandpass',f:560*k,f2:400*k,q:1.1,a:.07,dur:d,v});nz({type:'bandpass',f:1300*k,f2:950*k,q:1.6,a:.09,dur:d*.9,v:v*.5});
+ os({f:146.8*k,w:'sawtooth',lp:360,lq:.8,a:.05,dur:d+.12,v:h});os({f:146.8*k,det:7,w:'triangle',lp:420,a:.05,dur:d+.12,v:h*.8});os({f:73.4*k,w:'sine',a:.04,dur:d+.1,v:h*1.1})}
 function whoosh(f1,f2,dur,v,q){nz({type:'bandpass',f:f1,f2,q:q||1.4,a:dur*.35,dur:dur*.65,v})}
 function sfx(n,o){if(!AC)return;try{const w=G.weapon;switch(n){
  case'swing':if(w==='hammer'){whoosh(180,700,.34,.5,1);nz({type:'lowpass',f:300,dur:.3,v:.2})}else if(w==='dual'){whoosh(1400,5200,.14,.36,2.2);os({f:3400,f2:3000,dur:.12,v:.03,d:.05,w:'sine'})}else if(w==='spear'){whoosh(700,3600,.18,.36,1.8);nz({type:'highpass',f:5000,dur:.05,v:.12,d:.12})}else{whoosh(500,1800,.16,.28,1.2)}break;
