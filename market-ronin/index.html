@@ -998,11 +998,13 @@ let HSH=null;function horn(f,dur,v,d,bend){const t=AC.currentTime+(d||0);if(!HSH
  for(const [m,dt,w] of [[1,-9,'sawtooth'],[1,8,'sawtooth'],[.5,0,'square'],[1.5,4,'sawtooth']]){const x=AC.createOscillator();x.type=w;x.frequency.setValueAtTime(f*m*(bend?1.12:1),t);x.frequency.exponentialRampToValueAtTime(f*m,t+.09);x.detune.value=dt;
   const vib=AC.createOscillator(),vg=AC.createGain();vib.frequency.value=7;vg.gain.value=f*m*.012;vib.connect(vg).connect(x.frequency);const xg=AC.createGain();xg.gain.value=m===1.5?.25:.5;x.connect(xg).connect(pre);x.start(t);x.stop(t+dur+.05);vib.start(t);vib.stop(t+dur+.05)}
  const s=AC.createBufferSource();s.buffer=NB;const sg=AC.createGain();sg.gain.value=.35;s.connect(sg).connect(pre);s.start(t);s.stop(t+dur)}
+/* charge: an exhaled 'haaa' - filtered noise only, no pitch */
+function breath(l){const d=.42+l*.1,v=.85+l*.25;nz({type:'bandpass',f:520+l*60,f2:380,q:1.1,a:.07,dur:d,v});nz({type:'bandpass',f:1250+l*120,f2:900,q:1.6,a:.09,dur:d*.9,v:v*.6});nz({type:'highpass',f:3200,a:.1,dur:d*.7,v:v*.1});if(l===3)nz({type:'lowpass',f:260,f2:120,a:.05,dur:.4,v:.5})}
 function whoosh(f1,f2,dur,v,q){nz({type:'bandpass',f:f1,f2,q:q||1.4,a:dur*.35,dur:dur*.65,v})}
 function sfx(n,o){if(!AC)return;try{const w=G.weapon;switch(n){
  case'swing':if(w==='hammer'){whoosh(180,700,.34,.5,1);nz({type:'lowpass',f:300,dur:.3,v:.2})}else if(w==='dual'){whoosh(1400,5200,.14,.36,2.2);os({f:3400,f2:3000,dur:.12,v:.03,d:.05,w:'sine'})}else if(w==='spear'){whoosh(700,3600,.18,.36,1.8);nz({type:'highpass',f:5000,dur:.05,v:.12,d:.12})}else{whoosh(500,1800,.16,.28,1.2)}break;
  case'heavySwing':whoosh(150,1400,.45,.55,.9);nz({type:'lowpass',f:220,dur:.4,v:.25});break;
- case'hit':{const big=o&&o.big;nz({type:'highpass',f:6500,dur:.016,v:.6});nz({type:'highpass',f:3000,dur:.03,v:.4,d:.004});nz({type:'bandpass',f:big?850:1300,q:.7,dur:big?.15:.09,v:big?.5:.4,out:DIST});thump(big?130:175,big?.26:.15,big?.9:.62);os({f:62,f2:38,dur:big?.24:.14,v:big?.55:.32});nz({type:'bandpass',f:1100,q:.8,dur:.09,v:.35,rv:.18});
+ case'hit':{const big=o&&o.big;if(w==='dual'){nz({type:'highpass',f:4200,f2:2500,dur:.09,v:.5});nz({type:'bandpass',f:1200,q:.7,dur:.08,v:.45,out:DIST});os({f:175,f2:62,dur:.13,v:.55});break}nz({type:'highpass',f:6500,dur:.016,v:.6});nz({type:'highpass',f:3000,dur:.03,v:.4,d:.004});nz({type:'bandpass',f:big?850:1300,q:.7,dur:big?.15:.09,v:big?.5:.4,out:DIST});thump(big?130:175,big?.26:.15,big?.9:.62);os({f:62,f2:38,dur:big?.24:.14,v:big?.55:.32});nz({type:'bandpass',f:1100,q:.8,dur:.09,v:.35,rv:.18});
   if(w==='dual'){nz({type:'highpass',f:4500,f2:2500,dur:.14,v:.35});os({f:2350,f2:2200,dur:.25,v:.06,rv:.2})}
   else if(w==='hammer'){boom(.55);metal(180,.35,.06,.15)}
   else if(w==='fruit'){nz({type:'lowpass',f:900,f2:250,dur:.18,v:.55});nz({type:'bandpass',f:2400,f2:600,q:3,dur:.12,v:.25,d:.02})}
@@ -1018,9 +1020,9 @@ function sfx(n,o){if(!AC)return;try{const w=G.weapon;switch(n){
  case'warn':metal(1900,.55,.1,.5);nz({type:'highpass',f:7000,f2:2500,dur:.28,v:.28,rv:.35});os({f:230,f2:105,dur:.4,v:.2,w:'sawtooth',lp:900});for(const dd of[0,.14])os({f:880,dur:.1,v:.12,w:'square',lp:2200,d:dd});break;
  case'tele':whoosh(260,1100,.32,.3,1);metal(1250,.3,.05,.35);os({f:180,f2:120,dur:.25,v:.12,w:'triangle'});break;
  case'shoot':whoosh(900,2800,.13,.32,1.6);os({f:760,f2:150,dur:.09,v:.2,w:'triangle'});nz({type:'lowpass',f:520,dur:.07,v:.28});nz({type:'highpass',f:5000,dur:.03,v:.15,d:.02});break;
- case'hchg1':horn(82,.32,.16,0,1);thump(90,.2,.5);break;
- case'hchg2':horn(92,.38,.15,0,1);horn(69,.38,.09,.02);thump(80,.25,.65);break;
- case'hchg3':horn(104,.55,.15,0,1);horn(78,.55,.1,.03);boom(.5);nz({type:'lowpass',f:400,dur:.35,v:.3});break;
+ case'hchg1':breath(1);break;
+ case'hchg2':breath(2);break;
+ case'hchg3':breath(3);break;
  case'chg1':os({f:523,dur:.3,v:.12,w:'triangle',rv:.3});metal(1046,.45,.035,.4);break;
  case'chg2':os({f:659,dur:.32,v:.12,w:'triangle',rv:.3});os({f:988,dur:.32,v:.08,d:.05,rv:.3});metal(1318,.55,.045,.45);break;
  case'chg3':os({f:880,dur:.42,v:.13,w:'triangle',rv:.4});os({f:1318,dur:.42,v:.09,d:.06,rv:.4});os({f:1760,dur:.55,v:.07,d:.12,rv:.5});metal(1760,.9,.06,.6);boom(.22);break;
@@ -1582,7 +1584,7 @@ function updPlayer(dt){
   if(use('heavy'))return startAtk('h');
   if(p.state==='idle'&&guardHeld()){p.state='guard';p.guardT=0}
   if(p.state==='guard'){p.guardT+=dt;if(!guardHeld())p.state='idle'}
-  const sp=(p.state==='guard'?170:430)*(p.buff>0?1.12:1)*(p.fSpd>0?2:1);
+  const sp=(p.state==='guard'?204:516)*(p.buff>0?1.12:1)*(p.fSpd>0?2:1);
   // momentum: ~0.12s to reach full speed, ~0.1s to stop; turning sheds speed
   const tvx=mag>.15?mv.x*sp:0,tvy=mag>.15?mv.y*sp:0,acc=dampK(mag>.15?9:12,dt);p.mvx=lerp(p.mvx||0,tvx,acc);p.mvy=lerp(p.mvy||0,tvy,acc);
   if(mag>.15&&p.state!=='guard'){const da=Math.abs(angD(p.ang,Math.atan2(mv.y,mv.x)));if(da>1.6){p.mvx*=Math.pow(.25,dt*4);p.mvy*=Math.pow(.25,dt*4)}}
@@ -1644,12 +1646,12 @@ function startAtk(kind){
 function updAtk(dt){
  const p=P,a=p.atk;if(p.__freeze!=null){p.t=p.__freeze;return}
  if(a.chgOK&&a.hi===0){const hp=a.hits[0]*.78;if(p.t>=hp){if(heavyHeld()&&a.chg<1.5){p.t=hp;a.chg+=dt;const lv=chgLv(a.chg);if(G.weapon==='hammer')a.mv=lv<=1?'HS':lv===2?'HU':'HX';if(use('dodge'))return startDodge(moveVec());
-    {const mv=moveVec(),mg=Math.hypot(mv.x,mv.y);if(mg>.15){const v=430*(G.weapon==='hammer'?1:.5)*(p.fSpd>0?2:1);p.x+=mv.x*v*dt;p.y+=mv.y*v*dt;p.moving=true;p.spd=v;p.ang=turn(p.ang,Math.atan2(mv.y,mv.x),dt*10)}else{p.moving=false;p.spd=0;const tg=lockOn&&lockT&&!lockT.dead?lockT:null;if(tg)p.ang=turn(p.ang,Math.atan2(tg.y-p.y,tg.x-p.x),dt*6)}}
+    {const mv=moveVec(),mg=Math.hypot(mv.x,mv.y);if(mg>.15){const v=516*(G.weapon==='hammer'?1:.5)*(p.fSpd>0?2:1);p.x+=mv.x*v*dt;p.y+=mv.y*v*dt;p.moving=true;p.spd=v;p.ang=turn(p.ang,Math.atan2(mv.y,mv.x),dt*10)}else{p.moving=false;p.spd=0;const tg=lockOn&&lockT&&!lockT.dead?lockT:null;if(tg)p.ang=turn(p.ang,Math.atan2(tg.y-p.y,tg.x-p.x),dt*6)}}
     if(lv>(a.lvS||0)){a.lvS=lv;const c=CHGC[lv];ring(p.x,p.y,10,110+lv*35,.35,c,6);glow(p.x,p.y,120,10+lv*6,c,300,6,.45);sfx('hchg'+lv);pop(p.x,p.y,215,['','壹','貳','參'][lv],'#'+c.toString(16).padStart(6,'0'),22+lv*5);if(lv===3){p.flash=.15;shake(5)}}
     return}
    a.chgOK=false;const lv=chgLv(a.chg);if(lv>0){a.dmg*=[1,1.35,1.7,2.2][lv];a.kd*=[1,1.3,1.6,2][lv];if(a.range)a.range*=1+lv*.08;if(a.aoe)a.aoe*=1+lv*.12;if(a.lunge)a.lunge*=1+lv*.25;a.charged=lv/3;a.lv=lv;if(lv===3){a.armorHit=1;shake(6)}sfx('chgGo',{lv})}if(G.weapon==='hammer')hamVariant(a,lv)}}
  if(a.flurry&&use('dodge'))return startDodge(moveVec());
- if(G.weapon==='fruit'){const mv=moveVec(),mg=Math.hypot(mv.x,mv.y);if(mg>.15){const v=430*.85*(p.fSpd>0?2:1);p.x+=mv.x*v*dt;p.y+=mv.y*v*dt;p.moving=true;p.spd=v}}
+ if(G.weapon==='fruit'){const mv=moveVec(),mg=Math.hypot(mv.x,mv.y);if(mg>.15){const v=516*.85*(p.fSpd>0?2:1);p.x+=mv.x*v*dt;p.y+=mv.y*v*dt;p.moving=true;p.spd=v}}
  if(a.flurry&&p.t<a.dur-.1){const tg=lockOn&&lockT&&!lockT.dead?lockT:nearestE(450);if(tg){p.ang=turn(p.ang,Math.atan2(tg.y-p.y,tg.x-p.x),dt*8)}if(!tg||dist(tg,p)-tg.r>a.range*.55){p.x+=Math.cos(p.ang)*320*dt;p.y+=Math.sin(p.ang)*320*dt}}
  p.t+=dt*spdMul()*(G.weapon==='hammer'?(a.hi===0?1.25:.8):1);
  if(use('light'))p.buf='l';if(use('heavy'))p.buf='h';if(G.weapon==='spear'&&p.gEdge)p.buf='s';
@@ -2041,7 +2043,7 @@ function actUpd(e,a,dt){
  if(a.k==='dash'){const k=1-e.t/a.act*.5;e.x+=e.dv.x*k*dt;e.y+=e.dv.y*k*dt;if(Math.random()<.4)parts(e.x,e.y,3,1,['#b8ad98'],80,8,.4);if(!e.hitDone&&bodyTouch(e,P,10)){if(hitP(a.dmg,e,a)!=='miss'){e.hitDone=true;if(e.key==='truck'||e.key==='truck2'){const c=Math.cos(e.ang),sn=Math.sin(e.ang),side=((P.x-e.x)*-sn+(P.y-e.y)*c)>=0?1:-1;P.vx+=-sn*side*900+c*300;P.vy+=c*side*900+sn*300}}}}
  if(a.k==='spin'){const an=Math.atan2(P.y-e.y,P.x-e.x);e.x+=Math.cos(an)*a.spd*dt;e.y+=Math.sin(an)*a.spd*dt;e.tick-=dt;if(e.tick<=0){e.tick=a.tick;arcFx(e.x,e.y,90,e.anim*8,TAU,a.radius,0xffd0a0,.2);if(dist(e,P)<a.radius+P.r)hitP(a.dmg,e,a)}}
 }
-const WDMG={dual:1.2,spear:1.2};const ULTM={hammer:1.6,dual:1.7,spear:1.3,fruit:.3};
+const WDMG={dual:1.2,spear:1.2,fruit:1.15};const ULTM={hammer:1.6,dual:1.7,spear:1.3,fruit:.3};
 function dealE(e,dmg,kd,ult){
  if(e.dead||e.trans)return;
  const oni=G.weapon==='dual'&&P.oni>0;let m=(1+G.bonus.atk)*atkMul()*(P.state==='ult'?ULTM[G.weapon]*(P.ultMul||1):1)*STANCE[P.stance].dmg*(P.buff>0?1.3:1)*(e.stag>0?1.5:1)*(WDMG[G.weapon]||1)*(oni?1.5:1)*(G.weapon==='spear'?1+.05*P.sl:1);const crit=Math.random()<.12+(oni?.15:0)+(G.bonus.crit||0)+(G.bCrit>0?.1:0)+tbs('crit');if(crit)m*=(oni?2:1.6)+(G.bonus.cdmg||0)+tbs('cdmg');
@@ -2051,7 +2053,8 @@ function dealE(e,dmg,kd,ult){
  pop(e.x,e.y,e.d.h*.75+e.z,crit?v+'!':v,crit?'#ffd23f':e.stag>0?'#ffa040':'#ffffff',crit?34:v>90?30:24);
  if(!ult)P.burst=Math.min(100,P.burst+v*.035*(1+G.bonus.burst));
  if(G.softHit){parts(e.x,e.y,e.z+e.d.h*.5,2,['#ffffff','#ff8080'],200,4,.3)}else{parts(e.x,e.y,e.z+e.d.h*.5,5,['#ffffff','#ffe9a0'],260,5,.35);flare(e.x-Math.cos(P.ang)*e.r*.6,e.y-Math.sin(P.ang)*e.r*.6,e.z+e.d.h*.5,crit?0xffc040:v>90?0xffe0b0:0xfff4e0,crit?1.7:v>90?1.3:.85,crit?.22:.15);if(v>90||crit)ring(e.x,e.y,10,e.r+90,.3,crit?0xffc040:0xffffff,4,e.z+e.d.h*.4);glow(e.x-Math.cos(P.ang)*e.r*.6,e.y-Math.sin(P.ang)*e.r*.6,e.z+e.d.h*.5,crit?30:16,crit?0xffc040:0xffe0a0,crit?700:480,crit?9:6,.45)}
- if(!ult)G.hitstop=Math.max(G.hitstop,Math.min(.07,.025+v/2500));sfx(v>90?'big':'hit',{big:v>40});
+ if(!ult&&!G.softHit&&(G.weapon==='hammer'||(P.atk&&(P.atk.lv||0)>=2&&P.atk.hits.length<2))&&G.time-(G.hsT||-9)>.3){G.hsT=G.time;G.hitstop=Math.max(G.hitstop,G.weapon==='hammer'?.04:.03)}
+ {const n=performance.now(),hv=v>90&&G.weapon!=='dual';if(n-(G.hitS||0)>(hv?90:60)){G.hitS=n;sfx(hv?'big':'hit',{big:v>40})}}
  if(!e.d.boss){const an=Math.atan2(e.y-P.y,e.x-P.x);e.vx+=Math.cos(an)*(110+v*2.5);e.vy+=Math.sin(an)*(110+v*2.5)}
  if(e.d.form===1&&!(AR.on&&AR.enr!=='auto')&&e.hp<=e.maxhp*(AR.on?.5:.8)){e.hp=e.maxhp*(AR.on?.5:.8);rollDrops(e);startTrans(e,'truck2');return}
  if(e.d.form===2&&!AR.on&&e.hp<=e.maxhp*.3){e.hp=e.maxhp*.3;rollDrops(e);startTrans(e,'uncleB');return}
@@ -2772,7 +2775,7 @@ let PMODEL=null,titleBoss=null;
 function clearEntities(){ultClear();G.camZ=1;for(const e of E){clearTg(e);removeEnemyModel(e)}for(const c of CORPSE)removeEnemyModel(c.e);CORPSE=[];PR.forEach(killProj);HZ.forEach(killHz);E=[];PR=[];HZ=[];for(const f of FX){fxRoot.remove(f.m);f.m.material.dispose();if(f.own)f.own.dispose()}FX=[];NUM=[];PARTS.length=0;if(PMODEL)scene.remove(PMODEL.root);P=null;if(titleBoss){scene.remove(titleBoss.root);titleBoss=null}}
 const WARMED={};
 function warm(i){if(WARMED[i]||!composer)return;const g=WARMED[i]=new THREE.Group();try{for(const k in PROJ)g.add(PROJ[k].clone());const st=STAGES[i];for(const k of new Set([...st.mobs,st.boss,...(i===3?['truck2','uncleB']:[])]))if(MODELS[k])g.add(MODELS[k]().root);
- g.traverse(o=>{o.frustumCulled=false});g.position.copy(PMODEL?PMODEL.root.position:sun.target.position);scene.add(g);renderer.shadowMap.needsUpdate=true;composer.render(.016)}catch(e){console.warn('warm',e.message)}scene.remove(g)}
+ g.traverse(o=>{o.frustumCulled=false});g.position.copy(PMODEL?PMODEL.root.position:sun.target.position);scene.add(g);const o=g.position,x=o.x/S,y=o.z/S,z=60;flare(x,y,z,0xffffff,.5,.01);flare(x,y,z,0xffffff,.5,.01,true);ring(x,y,5,20,.01,0xffffff,4);arcFx(x,y,z,0,1,60,0xffffff,.01);parts(x,y,z,2,['#ffffff'],10,2,.01);glow(x,y,z,2,0xffffff,10,2,.01);updFlare(.001);updFx(.001);updParts(.001);updGlow(.001);renderer.shadowMap.needsUpdate=true;composer.render(.016);pinProg()}catch(e){console.warn('warm',e.message)}scene.remove(g)}
 function startStage(i){calmTime();ultClear();FL.p=[];setTimeout(drawWIco,0);{const gb=document.querySelector('[data-a="guard"]');if(gb){gb.textContent=G.weapon==='spear'?'氣刃':'防';gb.style.display=G.weapon==='hammer'?'none':''}}
  clearEntities();
  if(!(G.ent&&G.ent.stage===i))G.ent={stage:i,tb:(G.tb||[]).filter(b=>b.t>0).map(b=>({...b})),a:G.bAtk||0,s:G.bSpd||0,c:G.bCrit||0};
@@ -3093,7 +3096,9 @@ const PF={lv:0,n:0,sum:0,prev:0,skip:40,done:false},PFS=[1,.84,.7,.58,.5];
 function perfTick(raw){if(PF.done||G.scene!=='play'||G.paused||document.hidden||raw>1500)return;raw=Math.min(raw,400);if(PF.skip>0){PF.skip--;return}PF.n++;PF.sum+=raw;if(PF.n<40)return;const a=PF.sum/PF.n;PF.n=PF.sum=0;
  if(PF.prev&&a>PF.prev*.93){PF.lv--;PF.done=true;resize();return}/* no gain: the limit is elsewhere (e.g. battery saver 30 fps) */
  if(a<21){PF.prev=0;return}if(PF.lv>=PFS.length-1){PF.done=true;return}PF.prev=a;PF.lv++;PF.skip=12;resize()}
-let shF=0;function frame(now,man){
+let shF=0;/* three.js deletes a shader when its last material is disposed, so every hit spark was recompiling it: hold one reference forever */
+const PINNED=new WeakSet();function pinProg(){for(const p of renderer.info.programs)if(!PINNED.has(p)){PINNED.add(p);p.usedTimes++}}
+function frame(now,man){
  if(!man)requestAnimationFrame(frame);
  if(window.__manual&&!man){last=now;return}
  if(innerWidth!==LW||innerHeight!==LH)reflow();
@@ -3113,7 +3118,7 @@ let shF=0;function frame(now,man){
  if(titleBoss){titleBoss.body.position.y=Math.abs(Math.sin(G.time*1.4))*.05;titleBoss.root.rotation.y=-PI/2+Math.atan2(TBY,-TBX)*0+Math.sin(G.time*.3)*.12}
  if(G.scene==='title'&&TH&&PMODEL&&PMODEL.root.parent){const sv=P;P=TH;try{animPlayer(Math.max(fdt,.0001))}catch(err){if(!window.__the){window.__the=1;console.warn("TH",err.message,err.stack.slice(0,300))}}P=sv}
  G.shake=Math.max(0,G.shake-rdt*40);if(G.flash){G.flash.a-=rdt*1.6;if(G.flash.a<=0)G.flash=null}
- updCam(rdt);if(!HQ){renderer.shadowMap.autoUpdate=false;if(!(shF++&1))renderer.shadowMap.needsUpdate=true}else renderer.shadowMap.autoUpdate=true;if(composer)composer.render(rdt);else renderer.render(scene,camera);drawOverlay();if(G.scene==='play')hud(rdt);
+ updCam(rdt);if(!HQ){renderer.shadowMap.autoUpdate=false;if(!(shF++&1))renderer.shadowMap.needsUpdate=true}else renderer.shadowMap.autoUpdate=true;if(composer)composer.render(rdt);else renderer.render(scene,camera);pinProg();drawOverlay();if(G.scene==='play')hud(rdt);
 }
 
 /* ================= v16: modes / training / tutorial / touch layout ================= */
